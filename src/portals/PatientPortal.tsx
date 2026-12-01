@@ -1,7 +1,6 @@
 import {
   Calendar,
   Check,
-  CheckCheck,
   Clock,
   Copy,
   Download,
@@ -14,11 +13,20 @@ import {
   XCircle,
 } from "lucide-react";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { DataList } from "../components/DataList";
-import { DocumentViewerModal } from "../components/DocumentViewerModal";
-import { ModalDialog } from "../components/ModalDialog";
-import { StatusBadge } from "../components/StatusBadge";
-import { TransientToast } from "../components/TransientToast";
+import {
+  DataList,
+  DocumentViewerModal,
+  FilterTabs,
+  HealthPackagesTable,
+  MedicalRecordsTable,
+  ModalDialog,
+  NotificationsSection,
+  PageHeader,
+  StatCard,
+  StatCardGrid,
+  StatusBadge,
+  TransientToast,
+} from "../components";
 import { useAuth } from "../context/AuthContext";
 import { apiRequest } from "../services/api";
 import { downloadClinicalDocumentPdf } from "../utils/pdfDownload";
@@ -978,11 +986,10 @@ export const PatientPortal: React.FC = () => {
       {/* =================================================================== */}
       {activeSection === "overview" && (
         <div className="space-y-6">
-          {/* Clean Institutional Header */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-2xl font-semibold text-ink">Overview</h1>
+          <PageHeader
+            title="Overview"
+            badges={
+              <>
                 {patient?.uniqueId && (
                   <span className="font-mono text-xs rounded bg-paper border border-line px-2 py-0.5 text-ink-2">
                     {patient.uniqueId}
@@ -991,8 +998,10 @@ export const PatientPortal: React.FC = () => {
                 {patient?.accountType && patient.accountType !== "NORMAL" && (
                   <StatusBadge label={patient.accountType} tone="brand" />
                 )}
-              </div>
-              <p className="text-sm text-mut mt-0.5">
+              </>
+            }
+            subtitle={
+              <>
                 {patient?.name || "Patient Account"}
                 {patient?.bloodGroup ? (
                   <>
@@ -1011,104 +1020,87 @@ export const PatientPortal: React.FC = () => {
                     </span>
                   </>
                 ) : null}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => handleGenerateQr(true)}
-                className="btn-primary"
-                title="Generate a 2-hour consultation QR sharing your clinical vault"
-              >
-                <QrCode className="w-4 h-4" />
-                <span>Instant Consultation QR</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveSection("doctors")}
-                className="btn-secondary"
-              >
-                <Calendar className="w-4 h-4" />
-                <span>Book Doctor</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setUploadModalOpen(true)}
-                className="btn-secondary"
-              >
-                <FilePlus2 className="w-4 h-4" />
-                <span>Add Record</span>
-              </button>
-            </div>
-          </div>
+              </>
+            }
+            actions={
+              <>
+                <button
+                  type="button"
+                  onClick={() => handleGenerateQr(true)}
+                  className="btn-primary"
+                  title="Generate a 2-hour consultation QR sharing your clinical vault"
+                >
+                  <QrCode className="w-4 h-4" />
+                  <span>Instant Consultation QR</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveSection("doctors")}
+                  className="btn-secondary"
+                >
+                  <Calendar className="w-4 h-4" />
+                  <span>Book Doctor</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setUploadModalOpen(true)}
+                  className="btn-secondary"
+                >
+                  <FilePlus2 className="w-4 h-4" />
+                  <span>Add Record</span>
+                </button>
+              </>
+            }
+          />
 
           {/* 4 KPI Stat Boxes */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <button
-              type="button"
-              onClick={() => setActiveSection("records")}
-              className="text-left bg-paper border border-line hover:border-brand-400 rounded-md p-4 transition-colors"
-            >
-              <div className="text-sm text-mut">Medical Vault Records</div>
-              <div className="text-2xl font-semibold text-ink font-mono mt-1">
-                {vaultSummary?.total ?? vaultDocs.length}
-              </div>
-              <div className="text-xs text-mut mt-1 font-mono">
-                {vaultSummary
+          <StatCardGrid columns={4}>
+            <StatCard
+              label="Medical Vault Records"
+              value={vaultSummary?.total ?? vaultDocs.length}
+              helper={
+                vaultSummary
                   ? `${vaultSummary.prescriptions} Rx · ${vaultSummary.labReports} Lab · ${vaultSummary.billingDocs} Bills`
-                  : "View & share records"}
-              </div>
-            </button>
-
-            <button
-              type="button"
+                  : "View & share records"
+              }
+              helperMono
+              onClick={() => setActiveSection("records")}
+            />
+            <StatCard
+              label="Upcoming Appointments"
+              value={upcomingAppointmentsList.length}
+              helper={
+                <span className="block truncate">
+                  {upcomingAppointmentsList[0]
+                    ? `Next: ${upcomingAppointmentsList[0].appointmentDate} (${upcomingAppointmentsList[0].timeSlot})`
+                    : "No active bookings"}
+                </span>
+              }
               onClick={() => setActiveSection("appointments")}
-              className="text-left bg-paper border border-line hover:border-brand-400 rounded-md p-4 transition-colors"
-            >
-              <div className="text-sm text-mut">Upcoming Appointments</div>
-              <div className="text-2xl font-semibold text-ink font-mono mt-1">
-                {upcomingAppointmentsList.length}
-              </div>
-              <div className="text-xs text-mut mt-1 truncate">
-                {upcomingAppointmentsList[0]
-                  ? `Next: ${upcomingAppointmentsList[0].appointmentDate} (${upcomingAppointmentsList[0].timeSlot})`
-                  : "No active bookings"}
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveSharesModalOpen(true)}
-              className="text-left bg-paper border border-line hover:border-brand-400 rounded-md p-4 transition-colors"
-            >
-              <div className="text-sm text-mut">Active Shared QR</div>
-              <div className="text-2xl font-semibold text-brand-700 font-mono mt-1">
-                {activeQrSessions.length}
-              </div>
-              <div className="text-xs text-mut mt-1 font-mono">
-                {activeQrSessions[0]
+            />
+            <StatCard
+              label="Active Shared QR"
+              value={activeQrSessions.length}
+              tone="brand"
+              helper={
+                activeQrSessions[0]
                   ? `${activeQrSessions[0].shortCode} · ${formatRemainingTime(activeQrSessions[0].expiresAt, nowTick)}`
-                  : "No active 2h share"}
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveSection("family")}
-              className="text-left bg-paper border border-line hover:border-brand-400 rounded-md p-4 transition-colors"
-            >
-              <div className="text-sm text-mut">Family Accounts</div>
-              <div className="text-2xl font-semibold text-ink font-mono mt-1">
-                {unifiedFamilyRows.length}
-              </div>
-              <div className="text-xs text-mut mt-1">
-                {actingPatientId
+                  : "No active 2h share"
+              }
+              helperMono
+              onClick={() => setActiveSharesModalOpen(true)}
+            />
+            <StatCard
+              label="Family Accounts"
+              value={unifiedFamilyRows.length}
+              helper={
+                actingPatientId
                   ? "Proxy session active"
-                  : `${unifiedFamilyRows.filter((f) => f.status === "ACTIVE").length} active linked member(s)`}
-              </div>
-            </button>
-          </div>
+                  : `${unifiedFamilyRows.filter((f) => f.status === "ACTIVE").length} active linked member(s)`
+              }
+              onClick={() => setActiveSection("family")}
+            />
+          </StatCardGrid>
 
           {/* 1. Upcoming Appointments DataList */}
           <DataList
@@ -1193,12 +1185,11 @@ export const PatientPortal: React.FC = () => {
             ]}
           />
 
-          {/* 2. Recent Medical Records DataList */}
-          <DataList
+          {/* 2. Recent Medical Records */}
+          <MedicalRecordsTable
             title="Recent Medical Records"
-            data={(dashboard?.recentVaultDocs || vaultDocs).slice(0, 5)}
+            documents={(dashboard?.recentVaultDocs || vaultDocs).slice(0, 5)}
             paginate={false}
-            getRowId={(r: any) => r.id}
             emptyMessage="No medical records in your account yet."
             headerActions={
               <button
@@ -1209,94 +1200,17 @@ export const PatientPortal: React.FC = () => {
                 View All Records
               </button>
             }
-            columns={[
-              {
-                key: "code",
-                header: "Record Code",
-                render: (doc: any) => (
-                  <div className="space-y-0.5">
-                    <div className="font-mono text-xs text-ink-2">
-                      {doc.documentCode}
-                    </div>
-                    <StatusBadge label={doc.type} />
-                  </div>
-                ),
-              },
-              {
-                key: "title",
-                header: "Title",
-                render: (doc: any) => (
-                  <div>
-                    <div className="font-medium text-ink">{doc.title}</div>
-                    {doc.summary && (
-                      <div className="text-xs text-mut">{doc.summary}</div>
-                    )}
-                  </div>
-                ),
-              },
-              {
-                key: "source",
-                header: "Clinician / Facility",
-                render: (doc: any) => (
-                  <div className="text-sm">
-                    <div>
-                      {doc.doctor?.patientUser?.name ||
-                        doc.doctorNameSnapshot ||
-                        "Clinical Staff"}
-                    </div>
-                    <div className="text-xs text-mut">
-                      {doc.workspace?.name ||
-                        doc.workspaceNameSnapshot ||
-                        "Independent Chamber"}
-                    </div>
-                  </div>
-                ),
-              },
-              {
-                key: "date",
-                header: "Date",
-                render: (doc: any) => (
-                  <span className="font-mono text-sm text-mut">
-                    {new Date(doc.createdAt).toLocaleDateString()}
-                  </span>
-                ),
-              },
-              {
-                key: "actions",
-                header: "Actions",
-                align: "right",
-                render: (doc: any) => (
-                  <div className="inline-flex items-center justify-end gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setInspectedDoc(doc)}
-                      className="btn-secondary !px-2.5 !py-1"
-                    >
-                      <Eye className="w-3.5 h-3.5" />
-                      <span>View</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => downloadClinicalDocumentPdf(doc, patient)}
-                      className="btn-secondary !px-2.5 !py-1"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>PDF</span>
-                    </button>
-                  </div>
-                ),
-              },
-            ]}
+            onInspectDocument={(doc) => setInspectedDoc(doc)}
+            onDownloadPdf={(doc) => downloadClinicalDocumentPdf(doc, patient)}
           />
 
-          {/* 3. Hospital Health & Diagnostic Packages (Clean Institutional DataList) */}
+          {/* 3. Hospital Health & Diagnostic Packages */}
           {(workspacesData?.featuredPackages?.length ?? 0) > 0 && (
-            <DataList
+            <HealthPackagesTable
               title="Hospital Health & Diagnostic Packages"
               subtitle="Preventive checkup packages offered by DGHS-approved hospitals and diagnostic centers."
-              data={workspacesData.featuredPackages.slice(0, 4)}
+              packages={workspacesData.featuredPackages.slice(0, 4)}
               paginate={false}
-              getRowId={(pkg: any) => pkg.id}
               emptyMessage="No active health packages available."
               headerActions={
                 <button
@@ -1307,103 +1221,11 @@ export const PatientPortal: React.FC = () => {
                   View All Packages ({workspacesData.featuredPackages.length})
                 </button>
               }
-              columns={[
-                {
-                  key: "package",
-                  header: "Package Name",
-                  render: (pkg: any) => (
-                    <div>
-                      <div className="font-semibold text-ink">{pkg.title}</div>
-                      <div className="text-xs text-mut">
-                        {pkg.durationLabel || "Same Day Delivery"}
-                        {pkg.packageCode ? ` · ${pkg.packageCode}` : ""}
-                      </div>
-                    </div>
-                  ),
-                },
-                {
-                  key: "facility",
-                  header: "Hospital / Facility",
-                  render: (pkg: any) => (
-                    <div>
-                      <div className="font-medium text-ink">
-                        {pkg.workspace?.name || "Registered Facility"}
-                      </div>
-                      {pkg.workspace?.area && (
-                        <div className="text-xs text-mut">
-                          {pkg.workspace.area}
-                        </div>
-                      )}
-                    </div>
-                  ),
-                },
-                {
-                  key: "tests",
-                  header: "Included Investigations",
-                  render: (pkg: any) => {
-                    const tests: string[] = Array.isArray(pkg.includedTests)
-                      ? pkg.includedTests
-                      : [];
-                    return (
-                      <div className="text-xs text-ink-2 max-w-md">
-                        <span className="font-mono font-semibold text-brand-700">
-                          {tests.length || 1} Tests:
-                        </span>{" "}
-                        {tests.slice(0, 4).join(", ")}
-                        {tests.length > 4 ? ` (+${tests.length - 4} more)` : ""}
-                      </div>
-                    );
-                  },
-                },
-                {
-                  key: "price",
-                  header: "Package Fee",
-                  render: (pkg: any) => {
-                    const price = Number(pkg.price || 0);
-                    const orig = Number(pkg.originalPrice || 0);
-                    return (
-                      <div className="font-mono">
-                        <div className="font-semibold text-brand-700">
-                          {price.toLocaleString()} Tk
-                        </div>
-                        {orig > price && (
-                          <div className="text-xs text-mut line-through">
-                            {orig.toLocaleString()} Tk
-                          </div>
-                        )}
-                      </div>
-                    );
-                  },
-                },
-                {
-                  key: "actions",
-                  header: "Actions",
-                  align: "right",
-                  render: (pkg: any) => (
-                    <div className="inline-flex items-center justify-end gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setInspectedPackage(pkg)}
-                        className="btn-secondary !px-2.5 !py-1 text-xs"
-                      >
-                        Details
-                      </button>
-                      {pkg.workspace?.name && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setDocWorkspaceFilter(pkg.workspace.name);
-                            setActiveSection("doctors");
-                          }}
-                          className="btn-primary !px-2.5 !py-1 text-xs"
-                        >
-                          Doctors
-                        </button>
-                      )}
-                    </div>
-                  ),
-                },
-              ]}
+              onInspectPackage={(pkg) => setInspectedPackage(pkg)}
+              onViewHospitalDoctors={(hospitalName) => {
+                setDocWorkspaceFilter(hospitalName);
+                setActiveSection("doctors");
+              }}
             />
           )}
         </div>
@@ -1414,61 +1236,55 @@ export const PatientPortal: React.FC = () => {
       {/* =================================================================== */}
       {activeSection === "records" && (
         <div className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-semibold text-ink">
-                Medical Records
-              </h1>
-              <p className="text-sm text-mut mt-0.5">
-                Select specific records or generate an instant 2-hour
-                consultation QR code for your doctor, upload external records,
-                or download official PDFs.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setUploadModalOpen(true)}
-              className="btn-secondary"
-            >
-              <FilePlus2 className="w-4 h-4" />
-              <span>Add External Record</span>
-            </button>
-          </div>
+          <PageHeader
+            title="Medical Records"
+            subtitle="Select specific records or generate an instant 2-hour consultation QR code for your doctor, upload external records, or download official PDFs."
+            actions={
+              <button
+                type="button"
+                onClick={() => setUploadModalOpen(true)}
+                className="btn-secondary"
+              >
+                <FilePlus2 className="w-4 h-4" />
+                <span>Add External Record</span>
+              </button>
+            }
+          />
 
-          {/* Quick Type Filter Pills */}
-          <div className="flex flex-wrap items-center gap-2">
-            {[
+          <FilterTabs
+            ariaLabel="Filter medical records by type"
+            size="sm"
+            value={vaultTypeFilter}
+            onChange={setVaultTypeFilter}
+            options={[
               {
                 value: "",
-                label: `All Records (${vaultSummary?.total ?? vaultDocs.length})`,
+                label: "All Records",
+                count: vaultSummary?.total ?? vaultDocs.length,
               },
               {
                 value: "PRESCRIPTION",
-                label: `Prescriptions (${vaultSummary?.prescriptions ?? vaultDocs.filter((d) => d.type === "PRESCRIPTION").length})`,
+                label: "Prescriptions",
+                count:
+                  vaultSummary?.prescriptions ??
+                  vaultDocs.filter((d) => d.type === "PRESCRIPTION").length,
               },
               {
                 value: "LAB_REPORT",
-                label: `Lab Reports (${vaultSummary?.labReports ?? vaultDocs.filter((d) => d.type === "LAB_REPORT").length})`,
+                label: "Lab Reports",
+                count:
+                  vaultSummary?.labReports ??
+                  vaultDocs.filter((d) => d.type === "LAB_REPORT").length,
               },
               {
                 value: "BILLING_DOC",
-                label: `Billing Invoices (${vaultSummary?.billingDocs ?? vaultDocs.filter((d) => d.type === "BILLING_DOC").length})`,
+                label: "Billing Invoices",
+                count:
+                  vaultSummary?.billingDocs ??
+                  vaultDocs.filter((d) => d.type === "BILLING_DOC").length,
               },
-            ].map((pill) => (
-              <button
-                key={pill.value}
-                type="button"
-                onClick={() => setVaultTypeFilter(pill.value)}
-                className={
-                  vaultTypeFilter === pill.value
-                    ? "btn-primary !py-1.5 text-xs"
-                    : "btn-secondary !py-1.5 text-xs"
-                }
-              >
-                {pill.label}
-              </button>
-            ))}
-          </div>
+            ]}
+          />
 
           <DataList
             title={`Vault Documents (${vaultDocs.length})`}
@@ -1652,39 +1468,26 @@ export const PatientPortal: React.FC = () => {
       {/* =================================================================== */}
       {activeSection === "doctors" && (
         <div className="space-y-5">
-          <div>
-            <h1 className="text-2xl font-semibold text-ink">Doctors</h1>
-            <p className="text-sm text-mut mt-0.5">
-              Browse DGHS-verified specialists, consultation fee ranges, and
-              available hospital chambers.
-            </p>
-          </div>
+          <PageHeader
+            title="Doctors"
+            subtitle="Browse DGHS-verified specialists, consultation fee ranges, and available hospital chambers."
+          />
 
-          {/* Quick Specialty Filter Pills */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            {[
-              "",
-              "Cardiology",
-              "Gynecology",
-              "Orthopedics",
-              "Neurology",
-              "Pediatrics",
-              "General Medicine",
-            ].map((spec) => (
-              <button
-                key={spec || "ALL"}
-                type="button"
-                onClick={() => setDocSpecialtyFilter(spec)}
-                className={
-                  docSpecialtyFilter === spec
-                    ? "btn-primary !py-1 text-xs"
-                    : "btn-secondary !py-1 text-xs"
-                }
-              >
-                {spec || "All Specialties"}
-              </button>
-            ))}
-          </div>
+          <FilterTabs
+            ariaLabel="Filter doctors by specialty"
+            size="sm"
+            value={docSpecialtyFilter}
+            onChange={setDocSpecialtyFilter}
+            options={[
+              { value: "", label: "All Specialties" },
+              { value: "Cardiology", label: "Cardiology" },
+              { value: "Gynecology", label: "Gynecology" },
+              { value: "Orthopedics", label: "Orthopedics" },
+              { value: "Neurology", label: "Neurology" },
+              { value: "Pediatrics", label: "Pediatrics" },
+              { value: "General Medicine", label: "General Medicine" },
+            ]}
+          />
 
           <DataList
             title={`Registered Specialists (${doctors.length})`}
@@ -1852,22 +1655,19 @@ export const PatientPortal: React.FC = () => {
       {/* =================================================================== */}
       {activeSection === "appointments" && (
         <div className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-semibold text-ink">Appointments</h1>
-              <p className="text-sm text-mut mt-0.5">
-                Track all requested, confirmed, and completed hospital or
-                chamber consultations.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setActiveSection("doctors")}
-              className="btn-primary"
-            >
-              Request New Appointment
-            </button>
-          </div>
+          <PageHeader
+            title="Appointments"
+            subtitle="Track all requested, confirmed, and completed hospital or chamber consultations."
+            actions={
+              <button
+                type="button"
+                onClick={() => setActiveSection("doctors")}
+                className="btn-primary"
+              >
+                Request New Appointment
+              </button>
+            }
+          />
 
           <DataList
             title={`Appointments (${filteredAppointments.length})`}
@@ -2024,118 +1824,20 @@ export const PatientPortal: React.FC = () => {
       {/* =================================================================== */}
       {activeSection === "hospitals" && (
         <div className="space-y-6">
-          <div>
-            <h1 className="text-2xl font-semibold text-ink">
-              Hospitals & Packages
-            </h1>
-            <p className="text-sm text-mut mt-0.5">
-              Compare diagnostic checkup packages and search DGHS-approved
-              healthcare facilities.
-            </p>
-          </div>
+          <PageHeader
+            title="Hospitals & Packages"
+            subtitle="Compare diagnostic checkup packages and search DGHS-approved healthcare facilities."
+          />
 
-          <DataList
+          <HealthPackagesTable
             title={`Health & Diagnostic Packages (${workspacesData?.featuredPackages?.length || 0})`}
-            data={workspacesData?.featuredPackages || []}
-            getRowId={(pkg: any) => pkg.id}
+            packages={workspacesData?.featuredPackages || []}
             emptyMessage="No active health packages match your current filters."
-            columns={[
-              {
-                key: "package",
-                header: "Package Name",
-                render: (pkg: any) => (
-                  <div>
-                    <div className="font-semibold text-ink">{pkg.title}</div>
-                    <div className="font-mono text-xs text-mut">
-                      {pkg.packageCode || "CHECKUP"} ·{" "}
-                      {pkg.durationLabel || "Same Day"}
-                    </div>
-                  </div>
-                ),
-              },
-              {
-                key: "hospital",
-                header: "Hospital / Facility",
-                render: (pkg: any) => (
-                  <div>
-                    <div className="text-sm font-medium text-ink">
-                      {pkg.workspace?.name || "Registered Facility"}
-                    </div>
-                    <div className="text-xs text-mut">
-                      {pkg.workspace?.area || "Standard Care"}
-                    </div>
-                  </div>
-                ),
-              },
-              {
-                key: "tests",
-                header: "Included Investigations",
-                render: (pkg: any) => {
-                  const tests: string[] = Array.isArray(pkg.includedTests)
-                    ? pkg.includedTests
-                    : [];
-                  return (
-                    <div className="max-w-md">
-                      <span className="inline-block rounded bg-paper-2 border border-line px-1.5 py-0.5 font-mono text-[11px] font-medium text-ink-2 mr-1.5">
-                        {tests.length || 1} Tests
-                      </span>
-                      <span className="text-xs text-mut">
-                        {tests.slice(0, 3).join(", ")}
-                        {tests.length > 3 ? ` +${tests.length - 3} more` : ""}
-                      </span>
-                    </div>
-                  );
-                },
-              },
-              {
-                key: "price",
-                header: "Package Fee",
-                render: (pkg: any) => {
-                  const price = Number(pkg.price || 0);
-                  const originalPrice = Number(pkg.originalPrice || 0);
-                  return (
-                    <div className="font-mono">
-                      <div className="text-sm font-semibold text-brand-700">
-                        {price.toLocaleString()} Tk
-                      </div>
-                      {originalPrice > price && (
-                        <div className="text-[11px] text-mut line-through">
-                          {originalPrice.toLocaleString()} Tk
-                        </div>
-                      )}
-                    </div>
-                  );
-                },
-              },
-              {
-                key: "actions",
-                header: "Actions",
-                align: "right",
-                render: (pkg: any) => (
-                  <div className="flex items-center justify-end gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setInspectedPackage(pkg)}
-                      className="btn-secondary !px-2.5 !py-1 text-xs"
-                    >
-                      Details
-                    </button>
-                    {pkg.workspace?.name && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDocWorkspaceFilter(pkg.workspace.name);
-                          setActiveSection("doctors");
-                        }}
-                        className="btn-primary !px-2.5 !py-1 text-xs"
-                      >
-                        Doctors
-                      </button>
-                    )}
-                  </div>
-                ),
-              },
-            ]}
+            onInspectPackage={(pkg) => setInspectedPackage(pkg)}
+            onViewHospitalDoctors={(hospitalName) => {
+              setDocWorkspaceFilter(hospitalName);
+              setActiveSection("doctors");
+            }}
           />
 
           <DataList
@@ -2253,23 +1955,20 @@ export const PatientPortal: React.FC = () => {
       {/* =================================================================== */}
       {activeSection === "family" && (
         <div className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-semibold text-ink">Family</h1>
-              <p className="text-sm text-mut mt-0.5">
-                Linked child and senior family accounts managed under proxy
-                access.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setAddFamilyModalOpen(true)}
-              className="btn-primary"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Add Member</span>
-            </button>
-          </div>
+          <PageHeader
+            title="Family"
+            subtitle="Linked child and senior family accounts managed under proxy access."
+            actions={
+              <button
+                type="button"
+                onClick={() => setAddFamilyModalOpen(true)}
+                className="btn-primary"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add Member</span>
+              </button>
+            }
+          />
 
           {/* Active Dependent Proxy Switcher Cards */}
           {unifiedFamilyRows.some(
@@ -2446,162 +2145,83 @@ export const PatientPortal: React.FC = () => {
       {/* 7. NOTIFICATIONS (DEDICATED PAGE + ACCEPT / REVOKE INVITATIONS)     */}
       {/* =================================================================== */}
       {activeSection === "notifications" && (
-        <div className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-semibold text-ink">Notifications</h1>
-              <p className="text-sm text-mut mt-0.5">
-                Review hospital staff invitations, family account requests, and
-                clinical record updates.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={handleMarkAllNotificationsRead}
-              className="btn-secondary"
-            >
-              <CheckCheck className="w-4 h-4" />
-              <span>Mark All Read</span>
-            </button>
-          </div>
-
-          <DataList
-            title="Activity & Invitations"
-            data={unifiedNotificationRows}
-            getRowId={(r: any) => r.rowId}
-            emptyMessage="No notifications or invitations in this view."
-            toolbar={
-              <div className="flex flex-wrap items-center gap-2">
-                {(["ALL", "INVITATIONS", "UNREAD"] as const).map((tab) => (
+        <NotificationsSection
+          pageSubtitle="Review hospital staff invitations, family account requests, and clinical record updates."
+          listTitle="Activity & Invitations"
+          emptyMessage="No notifications or invitations in this view."
+          rows={unifiedNotificationRows}
+          filterValue={notifFilter}
+          onFilterChange={setNotifFilter}
+          filterOptions={[
+            { value: "ALL", label: "All" },
+            { value: "INVITATIONS", label: "Invitations" },
+            { value: "UNREAD", label: "Unread" },
+          ]}
+          onMarkAllRead={handleMarkAllNotificationsRead}
+          categoryHeader="Type"
+          renderActions={(row: any) => {
+            if (row.kind === "STAFF_INVITE") {
+              return (
+                <div className="inline-flex items-center justify-end gap-1.5">
                   <button
-                    key={tab}
                     type="button"
-                    onClick={() => setNotifFilter(tab)}
-                    className={
-                      notifFilter === tab ? "btn-primary" : "btn-secondary"
+                    onClick={() =>
+                      handleRespondStaffInvite(row.memberId, "ACCEPT")
                     }
+                    className="btn-primary !px-2.5 !py-1"
                   >
-                    {tab === "ALL"
-                      ? "All"
-                      : tab === "INVITATIONS"
-                        ? "Invitations"
-                        : "Unread"}
+                    Accept
                   </button>
-                ))}
-              </div>
-            }
-            columns={[
-              {
-                key: "category",
-                header: "Type",
-                render: (row: any) => (
-                  <StatusBadge
-                    label={row.isInvitation ? "Invitation" : row.category}
-                    tone={
-                      row.isInvitation
-                        ? "warning"
-                        : row.isUnread
-                          ? "brand"
-                          : "neutral"
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleRespondStaffInvite(row.memberId, "REVOKE")
                     }
-                  />
-                ),
-              },
-              {
-                key: "details",
-                header: "Details",
-                render: (row: any) => (
-                  <div>
-                    <div
-                      className={`${
-                        row.isUnread ? "font-semibold" : "font-medium"
-                      } text-ink`}
-                    >
-                      {row.title}
-                    </div>
-                    <div className="text-sm text-mut mt-0.5">{row.message}</div>
-                  </div>
-                ),
-              },
-              {
-                key: "time",
-                header: "Received",
-                render: (row: any) => (
-                  <span className="font-mono text-xs text-mut">
-                    {new Date(row.createdAt).toLocaleString()}
-                  </span>
-                ),
-              },
-              {
-                key: "actions",
-                header: "Actions",
-                align: "right",
-                render: (row: any) => {
-                  if (row.kind === "STAFF_INVITE") {
-                    return (
-                      <div className="inline-flex items-center justify-end gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleRespondStaffInvite(row.memberId, "ACCEPT")
-                          }
-                          className="btn-primary !px-2.5 !py-1"
-                        >
-                          Accept
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleRespondStaffInvite(row.memberId, "REVOKE")
-                          }
-                          className="btn-danger !px-2.5 !py-1"
-                        >
-                          Revoke
-                        </button>
-                      </div>
-                    );
-                  }
-                  if (row.kind === "FAMILY_INVITE") {
-                    return (
-                      <div className="inline-flex items-center justify-end gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleToggleFamilyStatus(row.relId, "ACTIVE")
-                          }
-                          className="btn-primary !px-2.5 !py-1"
-                        >
-                          Accept
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleToggleFamilyStatus(row.relId, "REVOKED")
-                          }
-                          className="btn-danger !px-2.5 !py-1"
-                        >
-                          Revoke
-                        </button>
-                      </div>
-                    );
-                  }
-                  if (row.isUnread && row.notifId) {
-                    return (
-                      <button
-                        type="button"
-                        onClick={() => handleMarkOneRead(row.notifId)}
-                        className="btn-secondary !px-2.5 !py-1"
-                      >
-                        Mark Read
-                      </button>
-                    );
-                  }
-                  return <span className="text-xs text-mut">Read</span>;
-                },
-              },
-            ]}
-          />
-        </div>
+                    className="btn-danger !px-2.5 !py-1"
+                  >
+                    Revoke
+                  </button>
+                </div>
+              );
+            }
+            if (row.kind === "FAMILY_INVITE") {
+              return (
+                <div className="inline-flex items-center justify-end gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleToggleFamilyStatus(row.relId, "ACTIVE")
+                    }
+                    className="btn-primary !px-2.5 !py-1"
+                  >
+                    Accept
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleToggleFamilyStatus(row.relId, "REVOKED")
+                    }
+                    className="btn-danger !px-2.5 !py-1"
+                  >
+                    Revoke
+                  </button>
+                </div>
+              );
+            }
+            if (row.isUnread && row.notifId) {
+              return (
+                <button
+                  type="button"
+                  onClick={() => handleMarkOneRead(row.notifId)}
+                  className="btn-secondary !px-2.5 !py-1"
+                >
+                  Mark Read
+                </button>
+              );
+            }
+            return <span className="text-xs text-mut">Read</span>;
+          }}
+        />
       )}
 
       {/* =================================================================== */}
@@ -2609,26 +2229,23 @@ export const PatientPortal: React.FC = () => {
       {/* =================================================================== */}
       {activeSection === "profile" && (
         <div className="mx-auto w-full max-w-3xl space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-semibold text-ink">Profile</h1>
-              <p className="text-sm text-mut mt-0.5">
-                Update your personal demographics, emergency triage details,
-                contact numbers, and security credentials.
-              </p>
-            </div>
-            {patient && (
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-xs rounded bg-paper border border-line px-2.5 py-1 text-ink-2">
-                  {patient.uniqueId}
-                </span>
-                <StatusBadge
-                  label={`${profileCompleteness}% Complete`}
-                  tone={profileCompleteness === 100 ? "success" : "brand"}
-                />
-              </div>
-            )}
-          </div>
+          <PageHeader
+            title="Profile"
+            subtitle="Update your personal demographics, emergency triage details, contact numbers, and security credentials."
+            actions={
+              patient ? (
+                <>
+                  <span className="font-mono text-xs rounded bg-paper border border-line px-2.5 py-1 text-ink-2">
+                    {patient.uniqueId}
+                  </span>
+                  <StatusBadge
+                    label={`${profileCompleteness}% Complete`}
+                    tone={profileCompleteness === 100 ? "success" : "brand"}
+                  />
+                </>
+              ) : undefined
+            }
+          />
 
           <form
             onSubmit={handleSaveProfile}

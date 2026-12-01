@@ -6,6 +6,18 @@ files:
   - dist/**/*
   - electron/**/*
   - package.json
+extraResources:
+  - from: ../backend
+    to: backend
+    filter:
+      - '**/*'
+      - '!.git/**'
+      - '!.pgdata/**'
+      - '!dist/**'
+      - '!tests/**'
+      - '!postman/**'
+      - '!.env'
+      - '!*.log'
 linux:
   target:
     - AppImage

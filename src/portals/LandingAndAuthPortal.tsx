@@ -3,13 +3,12 @@ import {
   Stethoscope,
   Building2,
   ShieldCheck,
-  Eye,
-  EyeOff,
   ChevronRight,
   ArrowLeft,
 } from 'lucide-react';
 import { apiRequest } from '../services/api';
 import { useAuth, ActivePersona } from '../context/AuthContext';
+import { AlertBanner, PasswordInput } from '../components';
 
 type PortalView =
   | 'PATIENT_LOGIN'
@@ -28,7 +27,6 @@ export const LandingAndAuthPortal: React.FC = () => {
   const [error, setError] = useState<string>('');
   const [successMsg, setSuccessMsg] = useState<string>('');
   const [submitting, setSubmitting] = useState<boolean>(false);
-  const [showPassword, setShowPassword] = useState<boolean>(false);
 
   useEffect(() => {
     if (!error && !successMsg) return;
@@ -87,7 +85,6 @@ export const LandingAndAuthPortal: React.FC = () => {
   const switchView = (nextView: PortalView, pushHistory = true) => {
     setError('');
     setSuccessMsg('');
-    setShowPassword(false);
     setView(nextView);
     if (pushHistory && typeof window !== 'undefined') {
       window.history.pushState(
@@ -111,7 +108,6 @@ export const LandingAndAuthPortal: React.FC = () => {
       if (nextView) {
         setError('');
         setSuccessMsg('');
-        setShowPassword(false);
         setView(nextView);
         window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
       }
@@ -327,40 +323,13 @@ export const LandingAndAuthPortal: React.FC = () => {
     onChange: (val: string) => void,
     autoComplete: 'current-password' | 'new-password'
   ) => (
-    <div>
-      <label
-        htmlFor={id}
-        className="block text-sm font-medium text-ink-2 mb-1"
-      >
-        {label}
-      </label>
-      <div className="flex gap-1.5">
-        <input
-          id={id}
-          name="password"
-          type={showPassword ? 'text' : 'password'}
-          required
-          minLength={autoComplete === 'new-password' ? 6 : undefined}
-          autoComplete={autoComplete}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="flex-1 rounded-md border border-line bg-paper px-3 py-2 text-base text-ink"
-        />
-        <button
-          type="button"
-          aria-pressed={showPassword}
-          aria-label={showPassword ? 'Hide password' : 'Show password'}
-          onClick={() => setShowPassword((p) => !p)}
-          className="btn-secondary !px-2.5"
-        >
-          {showPassword ? (
-            <EyeOff className="w-4 h-4 text-mut" />
-          ) : (
-            <Eye className="w-4 h-4 text-mut" />
-          )}
-        </button>
-      </div>
-    </div>
+    <PasswordInput
+      id={id}
+      label={label}
+      value={value}
+      onChange={onChange}
+      autoComplete={autoComplete}
+    />
   );
 
   return (
@@ -408,20 +377,22 @@ export const LandingAndAuthPortal: React.FC = () => {
         >
           <div className="bg-paper border border-line rounded-md surface-clip">
             {error && (
-              <div
-                role="alert"
-                className="bg-accent-50 border-b border-accent-100 px-5 py-3 text-sm font-medium text-accent-600"
+              <AlertBanner
+                tone="danger"
+                liveRole="alert"
+                className="rounded-none border-x-0 border-t-0"
               >
                 {error}
-              </div>
+              </AlertBanner>
             )}
             {successMsg && (
-              <div
-                role="status"
-                className="bg-brand-50 border-b border-brand-200 px-5 py-3 text-sm font-medium text-brand-800"
+              <AlertBanner
+                tone="success"
+                liveRole="status"
+                className="rounded-none border-x-0 border-t-0"
               >
                 {successMsg}
-              </div>
+              </AlertBanner>
             )}
 
             {/* 1. PATIENT SIGN IN */}

@@ -7,8 +7,10 @@
     "dev": "vite --port 5173 --host",
     "build": "vite build",
     "preview": "vite preview --port 5173",
+    "desktop": "vite build && ELECTRON_USE_DIST=true electron .",
+    "desktop:dev": "concurrently -k \"vite --port 5173\" \"wait-on http://localhost:5173 && electron .\"",
     "electron:dev": "concurrently -k \"vite --port 5173\" \"wait-on http://localhost:5173 && electron .\"",
-    "electron:start": "electron .",
+    "electron:start": "ELECTRON_USE_DIST=true electron .",
     "electron:pack": "vite build && electron-builder --dir",
     "electron:dist:linux": "vite build && electron-builder --linux AppImage tar.gz",
     "electron:dist:win": "vite build && electron-builder --win nsis"

@@ -141,7 +141,7 @@ export function DataList<T>({
               <thead>
                 <tr className="border-b border-line bg-paper-2">
                   {selectable && (
-                    <th className="w-10 px-4 py-2.5 text-left">
+                    <th scope="col" className="w-10 px-4 py-2.5 text-left">
                       <input
                         type="checkbox"
                         checked={allVisibleSelected}
@@ -154,6 +154,7 @@ export function DataList<T>({
                   {columns.map((col) => (
                     <th
                       key={col.key}
+                      scope="col"
                       style={col.width ? { width: col.width } : undefined}
                       className={`px-4 py-2.5 text-xs font-semibold text-mut tracking-wide ${
                         col.align === "right" ? "text-right" : "text-left"

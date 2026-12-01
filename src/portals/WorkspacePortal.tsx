@@ -4,33 +4,26 @@ import {
   Trash2,
   Download,
   Eye,
-  CheckCheck,
   Building2,
   AlertTriangle,
 } from 'lucide-react';
 import { apiRequest } from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { DataList } from '../components/DataList';
-import { ModalDialog } from '../components/ModalDialog';
-import { DocumentViewerModal } from '../components/DocumentViewerModal';
-import { StatusBadge } from '../components/StatusBadge';
-import { TransientToast } from '../components/TransientToast';
+import {
+  AlertBanner,
+  DataList,
+  DocumentViewerModal,
+  ModalDialog,
+  NotificationsSection,
+  PageHeader,
+  StatCard,
+  StatCardGrid,
+  StatusBadge,
+  TimeSlotBadges,
+  TimeSlotSelector,
+  TransientToast,
+} from '../components';
 import { downloadClinicalDocumentPdf } from '../utils/pdfDownload';
-
-const PRESET_TIME_SLOTS = [
-  '09:00 AM',
-  '10:00 AM',
-  '11:00 AM',
-  '12:00 PM',
-  '02:00 PM',
-  '03:00 PM',
-  '04:00 PM',
-  '05:00 PM',
-  '06:00 PM',
-  '07:00 PM',
-  '08:00 PM',
-  '09:00 PM',
-];
 
 export const WorkspacePortal: React.FC = () => {
   const {
@@ -884,18 +877,14 @@ export const WorkspacePortal: React.FC = () => {
       </div>
 
       {ws && ws.approvalStatus !== 'APPROVED' && (
-        <div className="rounded-md bg-gold-50 border border-gold-100 p-4 flex items-start gap-3 text-sm text-gold-700">
-          <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
-          <div>
-            <div className="font-semibold">
-              Facility Status: {ws.approvalStatus} (Central Registry Review)
-            </div>
-            <p className="mt-0.5">
-              Public appointment booking and package listings unlock once DGHS
-              approves this facility.
-            </p>
-          </div>
-        </div>
+        <AlertBanner
+          tone="warning"
+          icon={<AlertTriangle className="w-5 h-5" aria-hidden="true" />}
+          title={`Facility Status: ${ws.approvalStatus} (Central Registry Review)`}
+        >
+          Public appointment booking and package listings unlock once DGHS
+          approves this facility.
+        </AlertBanner>
       )}
 
       <TransientToast
@@ -908,35 +897,30 @@ export const WorkspacePortal: React.FC = () => {
       {/* =================================================================== */}
       {activeSection === 'overview' && (
         <div className="space-y-6">
-          <h1 className="text-2xl font-semibold text-ink">Overview</h1>
+          <PageHeader title="Overview" />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-paper border border-line rounded-md p-4">
-              <div className="text-sm text-mut">Appointments</div>
-              <div className="text-2xl font-semibold text-ink font-mono mt-1">
-                {metrics.totalAppointments ?? 0}
-              </div>
-            </div>
-            <div className="bg-paper border border-line rounded-md p-4">
-              <div className="text-sm text-mut">Laboratory Reports</div>
-              <div className="text-2xl font-semibold text-ink font-mono mt-1">
-                {metrics.totalLabReports ?? 0}
-              </div>
-            </div>
-            <div className="bg-paper border border-line rounded-md p-4">
-              <div className="text-sm text-mut">Billing Statements</div>
-              <div className="text-2xl font-semibold text-ink font-mono mt-1">
-                {metrics.totalInvoices ?? 0}
-              </div>
-            </div>
-            <div className="bg-paper border border-line rounded-md p-4">
-              <div className="text-sm text-mut">Active Staff & Doctors</div>
-              <div className="text-2xl font-semibold text-brand-700 font-mono mt-1">
-                {(metrics.activeStaffCount ?? 0) +
-                  (metrics.activeDoctorsCount ?? 0)}
-              </div>
-            </div>
-          </div>
+          <StatCardGrid columns={4}>
+            <StatCard
+              label="Appointments"
+              value={metrics.totalAppointments ?? 0}
+            />
+            <StatCard
+              label="Laboratory Reports"
+              value={metrics.totalLabReports ?? 0}
+            />
+            <StatCard
+              label="Billing Statements"
+              value={metrics.totalInvoices ?? 0}
+            />
+            <StatCard
+              label="Active Staff & Doctors"
+              value={
+                (metrics.activeStaffCount ?? 0) +
+                (metrics.activeDoctorsCount ?? 0)
+              }
+              tone="brand"
+            />
+          </StatCardGrid>
 
           <DataList
             title={`Active Permissions (${activePermissions.length})`}
@@ -1315,25 +1299,22 @@ export const WorkspacePortal: React.FC = () => {
       {/* =================================================================== */}
       {activeSection === 'doctors' && (
         <div className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-semibold text-ink">Doctors</h1>
-              <p className="text-sm text-mut mt-0.5">
-                Affiliated consultants, chamber schedules, and consultation
-                fees.
-              </p>
-            </div>
-            {hasPerm('doctors.invite') && (
-              <button
-                type="button"
-                onClick={() => setInviteDoctorOpen(true)}
-                className="btn-primary"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Invite Doctor</span>
-              </button>
-            )}
-          </div>
+          <PageHeader
+            title="Doctors"
+            subtitle="Affiliated consultants, chamber schedules, and consultation fees."
+            actions={
+              hasPerm('doctors.invite') ? (
+                <button
+                  type="button"
+                  onClick={() => setInviteDoctorOpen(true)}
+                  className="btn-primary"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Invite Doctor</span>
+                </button>
+              ) : undefined
+            }
+          />
 
           <DataList
             title={`Doctor Affiliations (${doctorsData.affiliations.length})`}
@@ -1369,16 +1350,7 @@ export const WorkspacePortal: React.FC = () => {
                         </span>
                       ) : null}
                     </div>
-                    <div className="flex flex-wrap gap-1">
-                      {(aff.availableSlots || []).map((slot: string) => (
-                        <span
-                          key={slot}
-                          className="inline-flex items-center rounded bg-paper-2 border border-line px-1.5 py-0.5 font-mono text-[11px] text-brand-700"
-                        >
-                          {slot}
-                        </span>
-                      ))}
-                    </div>
+                    <TimeSlotBadges slots={aff.availableSlots} />
                   </div>
                 ),
               },
@@ -1933,115 +1905,54 @@ export const WorkspacePortal: React.FC = () => {
       {/* 10. NOTIFICATIONS                                                   */}
       {/* =================================================================== */}
       {activeSection === 'notifications' && (
-        <div className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-semibold text-ink">Notifications</h1>
-              <p className="text-sm text-mut mt-0.5">
-                Role-scoped facility notifications and incoming doctor
-                affiliation requests.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={handleMarkAllRead}
-              className="btn-secondary"
-            >
-              <CheckCheck className="w-4 h-4" />
-              <span>Mark All Read</span>
-            </button>
-          </div>
-
-          <DataList
-            title="Workspace Notifications"
-            data={unifiedNotificationRows}
-            getRowId={(r: any) => r.rowId}
-            emptyMessage="No notifications for your role permissions."
-            toolbar={
-              <div className="flex flex-wrap items-center gap-2">
-                {(['ALL', 'INVITATIONS', 'UNREAD'] as const).map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => setNotifFilter(t)}
-                    className={
-                      notifFilter === t ? 'btn-primary' : 'btn-secondary'
-                    }
-                  >
-                    {t === 'ALL'
-                      ? 'All'
-                      : t === 'INVITATIONS'
-                        ? 'Invitations'
-                        : 'Unread'}
-                  </button>
-                ))}
+        <NotificationsSection
+          pageSubtitle="Role-scoped facility notifications and incoming doctor affiliation requests."
+          listTitle="Workspace Notifications"
+          emptyMessage="No notifications for your role permissions."
+          rows={unifiedNotificationRows}
+          filterValue={notifFilter}
+          onFilterChange={setNotifFilter}
+          filterOptions={[
+            { value: 'ALL', label: 'All' },
+            { value: 'INVITATIONS', label: 'Invitations' },
+            { value: 'UNREAD', label: 'Unread' },
+          ]}
+          onMarkAllRead={handleMarkAllRead}
+          categoryHeader="Scope"
+          detailsHeader="Message"
+          renderCategoryBadge={(row: any) => ({
+            label: row.isInvitation ? 'Request' : row.category,
+            tone: row.isInvitation ? 'warning' : 'brand',
+          })}
+          renderActions={(row: any) =>
+            row.kind === 'DOCTOR_REQUEST' ? (
+              <div className="inline-flex items-center justify-end gap-1.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleUpdateDoctorAffiliation(row.affId, 'ACTIVE')
+                  }
+                  className="btn-primary !px-2.5 !py-1"
+                >
+                  Accept
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleUpdateDoctorAffiliation(row.affId, 'REJECTED')
+                  }
+                  className="btn-danger !px-2.5 !py-1"
+                >
+                  Revoke
+                </button>
               </div>
-            }
-            columns={[
-              {
-                key: 'type',
-                header: 'Scope',
-                render: (row: any) => (
-                  <StatusBadge
-                    label={row.isInvitation ? 'Request' : row.category}
-                    tone={row.isInvitation ? 'warning' : 'brand'}
-                  />
-                ),
-              },
-              {
-                key: 'msg',
-                header: 'Message',
-                render: (row: any) => (
-                  <div>
-                    <div className="font-semibold text-ink">{row.title}</div>
-                    <div className="text-sm text-mut mt-0.5">{row.message}</div>
-                  </div>
-                ),
-              },
-              {
-                key: 'time',
-                header: 'Received',
-                render: (row: any) => (
-                  <span className="font-mono text-xs text-mut">
-                    {new Date(row.createdAt).toLocaleString()}
-                  </span>
-                ),
-              },
-              {
-                key: 'actions',
-                header: 'Actions',
-                align: 'right',
-                render: (row: any) =>
-                  row.kind === 'DOCTOR_REQUEST' ? (
-                    <div className="inline-flex items-center justify-end gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleUpdateDoctorAffiliation(row.affId, 'ACTIVE')
-                        }
-                        className="btn-primary !px-2.5 !py-1"
-                      >
-                        Accept
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleUpdateDoctorAffiliation(row.affId, 'REJECTED')
-                        }
-                        className="btn-danger !px-2.5 !py-1"
-                      >
-                        Revoke
-                      </button>
-                    </div>
-                  ) : (
-                    <span className="text-xs text-mut">
-                      {row.isUnread ? 'Unread' : 'Read'}
-                    </span>
-                  ),
-              },
-            ]}
-          />
-        </div>
+            ) : (
+              <span className="text-xs text-mut">
+                {row.isUnread ? 'Unread' : 'Read'}
+              </span>
+            )
+          }
+        />
       )}
 
       {/* =================================================================== */}
@@ -2598,36 +2509,11 @@ export const WorkspacePortal: React.FC = () => {
               className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base text-ink"
             />
           </div>
-          <div>
-            <label className="block text-sm font-medium text-ink-2 mb-1.5">
-              Configured Consultation Time Slots ({invDocSlots.length} selected)
-            </label>
-            <div className="flex flex-wrap gap-1.5">
-              {PRESET_TIME_SLOTS.map((slot) => {
-                const active = invDocSlots.includes(slot);
-                return (
-                  <button
-                    key={slot}
-                    type="button"
-                    onClick={() =>
-                      setInvDocSlots((prev) =>
-                        prev.includes(slot)
-                          ? prev.filter((s) => s !== slot)
-                          : [...prev, slot]
-                      )
-                    }
-                    className={`rounded border px-2 py-1 text-xs font-mono transition-colors ${
-                      active
-                        ? 'border-brand-700 bg-brand-700 text-white'
-                        : 'border-line bg-paper text-ink-2 hover:bg-paper-3'
-                    }`}
-                  >
-                    {slot}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <TimeSlotSelector
+            label="Configured Consultation Time Slots"
+            selectedSlots={invDocSlots}
+            onChange={setInvDocSlots}
+          />
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
@@ -2696,36 +2582,11 @@ export const WorkspacePortal: React.FC = () => {
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-ink-2 mb-1.5">
-                Patient Selectable Time Slots ({editWsAffSlots.length} selected)
-              </label>
-              <div className="flex flex-wrap gap-1.5">
-                {PRESET_TIME_SLOTS.map((slot) => {
-                  const active = editWsAffSlots.includes(slot);
-                  return (
-                    <button
-                      key={slot}
-                      type="button"
-                      onClick={() =>
-                        setEditWsAffSlots((prev) =>
-                          prev.includes(slot)
-                            ? prev.filter((s) => s !== slot)
-                            : [...prev, slot]
-                        )
-                      }
-                      className={`rounded border px-2 py-1 text-xs font-mono transition-colors ${
-                        active
-                          ? 'border-brand-700 bg-brand-700 text-white'
-                          : 'border-line bg-paper text-ink-2 hover:bg-paper-3'
-                      }`}
-                    >
-                      {slot}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            <TimeSlotSelector
+              label="Patient Selectable Time Slots"
+              selectedSlots={editWsAffSlots}
+              onChange={setEditWsAffSlots}
+            />
 
             <div className="pt-2 flex justify-end gap-2">
               <button

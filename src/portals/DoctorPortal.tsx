@@ -8,16 +8,24 @@ import {
   Eye,
   Lock,
   Upload,
-  CheckCheck,
   AlertTriangle,
 } from 'lucide-react';
 import { apiRequest } from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { DataList } from '../components/DataList';
-import { ModalDialog } from '../components/ModalDialog';
-import { DocumentViewerModal } from '../components/DocumentViewerModal';
-import { StatusBadge } from '../components/StatusBadge';
-import { TransientToast } from '../components/TransientToast';
+import {
+  AlertBanner,
+  DataList,
+  DocumentViewerModal,
+  ModalDialog,
+  NotificationsSection,
+  PageHeader,
+  StatCard,
+  StatCardGrid,
+  StatusBadge,
+  TimeSlotBadges,
+  TimeSlotSelector,
+  TransientToast,
+} from '../components';
 import { downloadClinicalDocumentPdf } from '../utils/pdfDownload';
 
 interface MedicationItem {
@@ -26,21 +34,6 @@ interface MedicationItem {
   duration: string;
   instruction: string;
 }
-
-const PRESET_TIME_SLOTS = [
-  '09:00 AM',
-  '10:00 AM',
-  '11:00 AM',
-  '12:00 PM',
-  '02:00 PM',
-  '03:00 PM',
-  '04:00 PM',
-  '05:00 PM',
-  '06:00 PM',
-  '07:00 PM',
-  '08:00 PM',
-  '09:00 PM',
-];
 
 export const DoctorPortal: React.FC = () => {
   const {
@@ -598,19 +591,14 @@ export const DoctorPortal: React.FC = () => {
     <div className="space-y-6">
       {/* Pending DGHS Approval Notice */}
       {doctor && doctor.approvalStatus !== 'APPROVED' && (
-        <div className="rounded-md bg-gold-50 border border-gold-100 p-4 flex items-start gap-3 text-sm text-gold-700">
-          <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
-          <div>
-            <div className="font-semibold">
-              Registration Status: {doctor.approvalStatus} (Central Registry
-              Review)
-            </div>
-            <p className="mt-0.5">
-              You can configure your profile while awaiting DGHS verification,
-              or switch to your Patient account from the top header.
-            </p>
-          </div>
-        </div>
+        <AlertBanner
+          tone="warning"
+          icon={<AlertTriangle className="w-5 h-5" aria-hidden="true" />}
+          title={`Registration Status: ${doctor.approvalStatus} (Central Registry Review)`}
+        >
+          You can configure your profile while awaiting DGHS verification, or
+          switch to your Patient account from the top header.
+        </AlertBanner>
       )}
 
       {/* Auto-Dismissing Feedback Notification */}
@@ -640,15 +628,15 @@ export const DoctorPortal: React.FC = () => {
       {/* =================================================================== */}
       {activeSection === 'overview' && (
         <div className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2.5">
-                <h1 className="text-2xl font-semibold text-ink">Overview</h1>
-                {doctor?.approvalStatus && (
-                  <StatusBadge label={doctor.approvalStatus} />
-                )}
-              </div>
-              <p className="text-sm text-mut mt-0.5">
+          <PageHeader
+            title="Overview"
+            badges={
+              doctor?.approvalStatus ? (
+                <StatusBadge label={doctor.approvalStatus} />
+              ) : undefined
+            }
+            subtitle={
+              <>
                 {doctor?.patientUser?.name || user?.patient?.name} ·{' '}
                 <span className="font-mono text-ink-2">
                   {doctor?.doctorIdCode}
@@ -657,48 +645,47 @@ export const DoctorPortal: React.FC = () => {
                 <span className="font-mono text-ink-2">
                   {doctor?.doctorLicense}
                 </span>
-              </p>
-            </div>
-
-            <button
-              type="button"
-              disabled={doctor?.approvalStatus !== 'APPROVED'}
-              onClick={() => setScanModalOpen(true)}
-              className="btn-primary"
-            >
-              <QrCode className="w-4 h-4" />
-              <span>Scan Patient QR</span>
-            </button>
-          </div>
+              </>
+            }
+            actions={
+              <button
+                type="button"
+                disabled={doctor?.approvalStatus !== 'APPROVED'}
+                onClick={() => setScanModalOpen(true)}
+                className="btn-primary"
+              >
+                <QrCode className="w-4 h-4" />
+                <span>Scan Patient QR</span>
+              </button>
+            }
+          />
 
           {/* 4 Stat Boxes */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-paper border border-line rounded-md p-4">
-              <div className="text-sm text-mut">Active Patient Queue</div>
-              <div className="text-2xl font-semibold text-brand-700 font-mono mt-1">
-                {qrQueue.length}
-              </div>
-            </div>
-            <div className="bg-paper border border-line rounded-md p-4">
-              <div className="text-sm text-mut">Prescriptions Issued</div>
-              <div className="text-2xl font-semibold text-ink font-mono mt-1">
-                {dashboard?.metrics?.totalPrescriptionsIssued ??
-                  historyPrescriptions.length}
-              </div>
-            </div>
-            <div className="bg-paper border border-line rounded-md p-4">
-              <div className="text-sm text-mut">Affiliated Hospitals</div>
-              <div className="text-2xl font-semibold text-ink font-mono mt-1">
-                {activeWorkspaces.length}
-              </div>
-            </div>
-            <div className="bg-paper border border-line rounded-md p-4">
-              <div className="text-sm text-mut">Scheduled Appointments</div>
-              <div className="text-2xl font-semibold text-ink font-mono mt-1">
-                {dashboard?.metrics?.totalAppointments ?? 0}
-              </div>
-            </div>
-          </div>
+          <StatCardGrid columns={4}>
+            <StatCard
+              label="Active Patient Queue"
+              value={qrQueue.length}
+              tone="brand"
+              onClick={() => setActiveSection('consultations')}
+            />
+            <StatCard
+              label="Prescriptions Issued"
+              value={
+                dashboard?.metrics?.totalPrescriptionsIssued ??
+                historyPrescriptions.length
+              }
+              onClick={() => setActiveSection('history')}
+            />
+            <StatCard
+              label="Affiliated Hospitals"
+              value={activeWorkspaces.length}
+              onClick={() => setActiveSection('affiliations')}
+            />
+            <StatCard
+              label="Scheduled Appointments"
+              value={dashboard?.metrics?.totalAppointments ?? 0}
+            />
+          </StatCardGrid>
 
           <DataList
             title="Active Consultation Queue"
@@ -1113,23 +1100,21 @@ export const DoctorPortal: React.FC = () => {
       {/* =================================================================== */}
       {activeSection === 'affiliations' && (
         <div className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-semibold text-ink">Affiliations</h1>
-              <p className="text-sm text-mut mt-0.5">
-                Manage bidirectional hospital and clinic chamber affiliations.
-              </p>
-            </div>
-            <button
-              type="button"
-              disabled={availableWorkspaces.length === 0}
-              onClick={() => setRequestAffModalOpen(true)}
-              className="btn-primary"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Request Affiliation</span>
-            </button>
-          </div>
+          <PageHeader
+            title="Affiliations"
+            subtitle="Manage bidirectional hospital and clinic chamber affiliations."
+            actions={
+              <button
+                type="button"
+                disabled={availableWorkspaces.length === 0}
+                onClick={() => setRequestAffModalOpen(true)}
+                className="btn-primary"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Request Affiliation</span>
+              </button>
+            }
+          />
 
           <DataList
             title={`Hospital Connections (${affiliations.length})`}
@@ -1165,16 +1150,7 @@ export const DoctorPortal: React.FC = () => {
                         </span>
                       ) : null}
                     </div>
-                    <div className="flex flex-wrap gap-1">
-                      {(aff.availableSlots || []).map((slot: string) => (
-                        <span
-                          key={slot}
-                          className="inline-flex items-center rounded bg-paper-2 border border-line px-1.5 py-0.5 font-mono text-[11px] text-brand-700"
-                        >
-                          {slot}
-                        </span>
-                      ))}
-                    </div>
+                    <TimeSlotBadges slots={aff.availableSlots} />
                   </div>
                 ),
               },
@@ -1313,115 +1289,50 @@ export const DoctorPortal: React.FC = () => {
       {/* 5. NOTIFICATIONS                                                    */}
       {/* =================================================================== */}
       {activeSection === 'notifications' && (
-        <div className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-semibold text-ink">Notifications</h1>
-              <p className="text-sm text-mut mt-0.5">
-                Hospital affiliation invitations, DGHS status updates, and
-                consultation alerts.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={handleMarkAllRead}
-              className="btn-secondary"
-            >
-              <CheckCheck className="w-4 h-4" />
-              <span>Mark All Read</span>
-            </button>
-          </div>
-
-          <DataList
-            title="Notifications & Invitations"
-            data={unifiedNotificationRows}
-            getRowId={(r: any) => r.rowId}
-            emptyMessage="No notifications in this view."
-            toolbar={
-              <div className="flex flex-wrap items-center gap-2">
-                {(['ALL', 'INVITATIONS', 'UNREAD'] as const).map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => setNotifFilter(t)}
-                    className={
-                      notifFilter === t ? 'btn-primary' : 'btn-secondary'
-                    }
-                  >
-                    {t === 'ALL'
-                      ? 'All'
-                      : t === 'INVITATIONS'
-                        ? 'Invitations'
-                        : 'Unread'}
-                  </button>
-                ))}
+        <NotificationsSection
+          pageSubtitle="Hospital affiliation invitations, DGHS status updates, and consultation alerts."
+          listTitle="Notifications & Invitations"
+          emptyMessage="No notifications in this view."
+          rows={unifiedNotificationRows}
+          filterValue={notifFilter}
+          onFilterChange={setNotifFilter}
+          filterOptions={[
+            { value: 'ALL', label: 'All' },
+            { value: 'INVITATIONS', label: 'Invitations' },
+            { value: 'UNREAD', label: 'Unread' },
+          ]}
+          onMarkAllRead={handleMarkAllRead}
+          renderCategoryBadge={(row: any) => ({
+            label: row.isInvitation ? 'Invitation' : row.category,
+            tone: row.isInvitation ? 'warning' : 'brand',
+          })}
+          renderActions={(row: any) =>
+            row.kind === 'AFFILIATION_INVITE' ? (
+              <div className="inline-flex items-center justify-end gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleRespondAffiliation(row.affId, 'ACTIVE')}
+                  className="btn-primary !px-2.5 !py-1"
+                >
+                  Accept
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleRespondAffiliation(row.affId, 'REJECTED')
+                  }
+                  className="btn-danger !px-2.5 !py-1"
+                >
+                  Revoke
+                </button>
               </div>
-            }
-            columns={[
-              {
-                key: 'type',
-                header: 'Category',
-                render: (row: any) => (
-                  <StatusBadge
-                    label={row.isInvitation ? 'Invitation' : row.category}
-                    tone={row.isInvitation ? 'warning' : 'brand'}
-                  />
-                ),
-              },
-              {
-                key: 'msg',
-                header: 'Details',
-                render: (row: any) => (
-                  <div>
-                    <div className="font-semibold text-ink">{row.title}</div>
-                    <div className="text-sm text-mut mt-0.5">{row.message}</div>
-                  </div>
-                ),
-              },
-              {
-                key: 'date',
-                header: 'Received',
-                render: (row: any) => (
-                  <span className="font-mono text-xs text-mut">
-                    {new Date(row.createdAt).toLocaleString()}
-                  </span>
-                ),
-              },
-              {
-                key: 'actions',
-                header: 'Actions',
-                align: 'right',
-                render: (row: any) =>
-                  row.kind === 'AFFILIATION_INVITE' ? (
-                    <div className="inline-flex items-center justify-end gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleRespondAffiliation(row.affId, 'ACTIVE')
-                        }
-                        className="btn-primary !px-2.5 !py-1"
-                      >
-                        Accept
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleRespondAffiliation(row.affId, 'REJECTED')
-                        }
-                        className="btn-danger !px-2.5 !py-1"
-                      >
-                        Revoke
-                      </button>
-                    </div>
-                  ) : (
-                    <span className="text-xs text-mut">
-                      {row.isUnread ? 'Unread' : 'Read'}
-                    </span>
-                  ),
-              },
-            ]}
-          />
-        </div>
+            ) : (
+              <span className="text-xs text-mut">
+                {row.isUnread ? 'Unread' : 'Read'}
+              </span>
+            )
+          }
+        />
       )}
 
       {/* =================================================================== */}
@@ -1569,36 +1480,12 @@ export const DoctorPortal: React.FC = () => {
                   className="w-full rounded-md border border-line bg-paper px-3 py-1.5 text-sm text-ink"
                 />
               </div>
-              <div>
-                <label className="block text-xs font-medium text-ink-2 mb-1.5">
-                  Patient Selectable Time Slots ({indepSlots.length} selected)
-                </label>
-                <div className="flex flex-wrap gap-1.5">
-                  {PRESET_TIME_SLOTS.map((slot) => {
-                    const active = indepSlots.includes(slot);
-                    return (
-                      <button
-                        key={slot}
-                        type="button"
-                        onClick={() =>
-                          setIndepSlots((prev) =>
-                            prev.includes(slot)
-                              ? prev.filter((s) => s !== slot)
-                              : [...prev, slot]
-                          )
-                        }
-                        className={`rounded border px-2 py-1 text-xs font-mono transition-colors ${
-                          active
-                            ? 'border-brand-700 bg-brand-700 text-white'
-                            : 'border-line bg-paper text-ink-2 hover:bg-paper-3'
-                        }`}
-                      >
-                        {slot}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              <TimeSlotSelector
+                label="Patient Selectable Time Slots"
+                compactLabel
+                selectedSlots={indepSlots}
+                onChange={setIndepSlots}
+              />
             </fieldset>
 
             <fieldset className="border border-line rounded-md p-4 bg-paper-2">
@@ -2116,36 +2003,11 @@ export const DoctorPortal: React.FC = () => {
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-ink-2 mb-1.5">
-              Configured Consultation Time Slots ({reqSlots.length} selected)
-            </label>
-            <div className="flex flex-wrap gap-1.5">
-              {PRESET_TIME_SLOTS.map((slot) => {
-                const active = reqSlots.includes(slot);
-                return (
-                  <button
-                    key={slot}
-                    type="button"
-                    onClick={() =>
-                      setReqSlots((prev) =>
-                        prev.includes(slot)
-                          ? prev.filter((s) => s !== slot)
-                          : [...prev, slot]
-                      )
-                    }
-                    className={`rounded border px-2 py-1 text-xs font-mono transition-colors ${
-                      active
-                        ? 'border-brand-700 bg-brand-700 text-white'
-                        : 'border-line bg-paper text-ink-2 hover:bg-paper-3'
-                    }`}
-                  >
-                    {slot}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <TimeSlotSelector
+            label="Configured Consultation Time Slots"
+            selectedSlots={reqSlots}
+            onChange={setReqSlots}
+          />
 
           <div className="pt-2 flex justify-end gap-2">
             <button
@@ -2215,36 +2077,11 @@ export const DoctorPortal: React.FC = () => {
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-ink-2 mb-1.5">
-                Patient Selectable Time Slots ({editAffSlots.length} selected)
-              </label>
-              <div className="flex flex-wrap gap-1.5">
-                {PRESET_TIME_SLOTS.map((slot) => {
-                  const active = editAffSlots.includes(slot);
-                  return (
-                    <button
-                      key={slot}
-                      type="button"
-                      onClick={() =>
-                        setEditAffSlots((prev) =>
-                          prev.includes(slot)
-                            ? prev.filter((s) => s !== slot)
-                            : [...prev, slot]
-                        )
-                      }
-                      className={`rounded border px-2 py-1 text-xs font-mono transition-colors ${
-                        active
-                          ? 'border-brand-700 bg-brand-700 text-white'
-                          : 'border-line bg-paper text-ink-2 hover:bg-paper-3'
-                      }`}
-                    >
-                      {slot}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            <TimeSlotSelector
+              label="Patient Selectable Time Slots"
+              selectedSlots={editAffSlots}
+              onChange={setEditAffSlots}
+            />
 
             <div className="pt-2 flex justify-end gap-2">
               <button

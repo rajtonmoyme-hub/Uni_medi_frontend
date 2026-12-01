@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import {
   ArrowLeft,
   Building2,
-  CheckCheck,
   Download,
   Eye,
   Package,
@@ -10,10 +9,16 @@ import {
 } from 'lucide-react';
 import { apiRequest } from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { DataList } from '../components/DataList';
-import { DocumentViewerModal } from '../components/DocumentViewerModal';
-import { StatusBadge } from '../components/StatusBadge';
-import { TransientToast } from '../components/TransientToast';
+import {
+  DataList,
+  DocumentViewerModal,
+  NotificationsSection,
+  PageHeader,
+  StatCard,
+  StatCardGrid,
+  StatusBadge,
+  TransientToast,
+} from '../components';
 import {
   downloadClinicalDocumentPdf,
   downloadRegistryReportPdf,
@@ -1921,140 +1926,72 @@ export const CentralRegistryPortal: React.FC = () => {
       {/* =================================================================== */}
       {!detailView && activeSection === 'overview' && overview && (
         <div className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-semibold text-ink">
-                National Central Registry Overview
-              </h1>
-              <p className="text-sm text-mut mt-0.5">
-                Directorate General of Health Services (DGHS) — Unified
-                governance across patients, clinicians, healthcare facilities,
-                offered packages, and clinical interconnections.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={handleExportOverviewPdf}
-              className="btn-primary"
-            >
-              <Download className="w-4 h-4" />
-              <span>Download Overview PDF</span>
-            </button>
-          </div>
+          <PageHeader
+            title="National Central Registry Overview"
+            subtitle="Directorate General of Health Services (DGHS) — Unified governance across patients, clinicians, healthcare facilities, offered packages, and clinical interconnections."
+            actions={
+              <button
+                type="button"
+                onClick={handleExportOverviewPdf}
+                className="btn-primary"
+              >
+                <Download className="w-4 h-4" />
+                <span>Download Overview PDF</span>
+              </button>
+            }
+          />
 
           {/* 6-Box National System Architecture Summary */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <button
-              type="button"
+          <StatCardGrid columns={3}>
+            <StatCard
+              label="National Patient Registry"
+              linkStyleLabel
+              value={overview.metrics.patients.total}
+              helper={`Active: ${overview.metrics.patients.active} · Disabled: ${overview.metrics.patients.disabled} · Child/Senior Proxy: ${
+                overview.metrics.patients.childAccounts +
+                overview.metrics.patients.seniorAccounts
+              }`}
               onClick={() => setActiveSection('patients')}
-              className="bg-paper border border-line hover:border-brand-400 rounded-md p-4 space-y-1 text-left transition-colors"
-            >
-              <div className="text-sm font-medium text-brand-800 underline underline-offset-2">
-                National Patient Registry
-              </div>
-              <div className="text-2xl font-semibold text-ink font-mono">
-                {overview.metrics.patients.total}
-              </div>
-              <div className="text-xs text-mut">
-                Active: {overview.metrics.patients.active} · Disabled:{' '}
-                {overview.metrics.patients.disabled} · Child/Senior Proxy:{' '}
-                {overview.metrics.patients.childAccounts +
-                  overview.metrics.patients.seniorAccounts}
-              </div>
-            </button>
-
-            <button
-              type="button"
+            />
+            <StatCard
+              label="BMDC Doctor Registry"
+              linkStyleLabel
+              tone="brand"
+              value={`${overview.metrics.doctors.APPROVED} Approved`}
+              helper={`Pending: ${overview.metrics.doctors.PENDING} · Declined: ${overview.metrics.doctors.DECLINED} · Disabled: ${overview.metrics.doctors.DISABLED}`}
               onClick={() => setActiveSection('doctors')}
-              className="bg-paper border border-line hover:border-brand-400 rounded-md p-4 space-y-1 text-left transition-colors"
-            >
-              <div className="text-sm font-medium text-brand-800 underline underline-offset-2">
-                BMDC Doctor Registry
-              </div>
-              <div className="text-2xl font-semibold text-brand-700 font-mono">
-                {overview.metrics.doctors.APPROVED} Approved
-              </div>
-              <div className="text-xs text-mut">
-                Pending: {overview.metrics.doctors.PENDING} · Declined:{' '}
-                {overview.metrics.doctors.DECLINED} · Disabled:{' '}
-                {overview.metrics.doctors.DISABLED}
-              </div>
-            </button>
-
-            <button
-              type="button"
+            />
+            <StatCard
+              label="Healthcare Facilities"
+              linkStyleLabel
+              tone="brand"
+              value={`${overview.metrics.workspaces.APPROVED} Approved`}
+              helper={`Hospitals: ${overview.metrics.workspaces.byType?.HOSPITAL ?? 0} · Clinics: ${overview.metrics.workspaces.byType?.CLINIC ?? 0} · Diagnostic: ${overview.metrics.workspaces.byType?.DIAGNOSTIC_CENTER ?? 0} · Pending: ${overview.metrics.workspaces.PENDING}`}
               onClick={() => setActiveSection('hospitals')}
-              className="bg-paper border border-line hover:border-brand-400 rounded-md p-4 space-y-1 text-left transition-colors"
-            >
-              <div className="text-sm font-medium text-brand-800 underline underline-offset-2">
-                Healthcare Facilities
-              </div>
-              <div className="text-2xl font-semibold text-brand-700 font-mono">
-                {overview.metrics.workspaces.APPROVED} Approved
-              </div>
-              <div className="text-xs text-mut">
-                Hospitals: {overview.metrics.workspaces.byType?.HOSPITAL ?? 0} ·
-                Clinics: {overview.metrics.workspaces.byType?.CLINIC ?? 0} ·
-                Diagnostic:{' '}
-                {overview.metrics.workspaces.byType?.DIAGNOSTIC_CENTER ?? 0} ·
-                Pending: {overview.metrics.workspaces.PENDING}
-              </div>
-            </button>
-
-            <div className="bg-paper border border-line rounded-md p-4 space-y-1">
-              <div className="text-sm font-medium text-mut">
-                Centralized Medical Records
-              </div>
-              <div className="text-2xl font-semibold text-ink font-mono">
-                {overview.metrics.clinical.totalVaultDocs}
-              </div>
-              <div className="text-xs text-mut">
-                Prescriptions: {overview.metrics.clinical.totalPrescriptions} ·
-                Lab Reports: {overview.metrics.clinical.totalLabReports} ·
-                Billing: {overview.metrics.clinical.totalBillingDocs ?? 0}
-              </div>
-            </div>
-
-            <div className="bg-paper border border-line rounded-md p-4 space-y-1">
-              <div className="text-sm font-medium text-mut">
-                Ecosystem Interconnections
-              </div>
-              <div className="text-2xl font-semibold text-brand-700 font-mono">
-                {(overview.metrics.connections
+            />
+            <StatCard
+              label="Centralized Medical Records"
+              value={overview.metrics.clinical.totalVaultDocs}
+              helper={`Prescriptions: ${overview.metrics.clinical.totalPrescriptions} · Lab Reports: ${overview.metrics.clinical.totalLabReports} · Billing: ${overview.metrics.clinical.totalBillingDocs ?? 0}`}
+            />
+            <StatCard
+              label="Ecosystem Interconnections"
+              tone="brand"
+              value={
+                (overview.metrics.connections
                   ?.activeDoctorHospitalAffiliations ?? 0) +
-                  (overview.metrics.connections?.doctorPatientPairsCount ?? 0)}
-              </div>
-              <div className="text-xs text-mut">
-                Dr↔Hospital:{' '}
-                {overview.metrics.connections
-                  ?.activeDoctorHospitalAffiliations ?? 0}{' '}
-                · Patient↔Dr:{' '}
-                {overview.metrics.connections?.doctorPatientPairsCount ?? 0} ·
-                Family Links:{' '}
-                {overview.metrics.connections?.activeFamilyLinksCount ?? 0}
-              </div>
-            </div>
-
-            <button
-              type="button"
+                (overview.metrics.connections?.doctorPatientPairsCount ?? 0)
+              }
+              helper={`Dr↔Hospital: ${overview.metrics.connections?.activeDoctorHospitalAffiliations ?? 0} · Patient↔Dr: ${overview.metrics.connections?.doctorPatientPairsCount ?? 0} · Family Links: ${overview.metrics.connections?.activeFamilyLinksCount ?? 0}`}
+            />
+            <StatCard
+              label="Appointments & Offered Packages"
+              linkStyleLabel
+              value={`${overview.metrics.clinical.totalAppointments} Appts`}
+              helper={`Pending: ${overview.metrics.clinical.appointmentsByStatus?.PENDING ?? 0} · Approved: ${overview.metrics.clinical.appointmentsByStatus?.APPROVED ?? 0} · Offered Packages: ${overview.metrics.clinical.totalPackages}`}
               onClick={() => setActiveSection('hospitals')}
-              className="bg-paper border border-line hover:border-brand-400 rounded-md p-4 space-y-1 text-left transition-colors"
-            >
-              <div className="text-sm font-medium text-brand-800 underline underline-offset-2">
-                Appointments & Offered Packages
-              </div>
-              <div className="text-2xl font-semibold text-ink font-mono">
-                {overview.metrics.clinical.totalAppointments} Appts
-              </div>
-              <div className="text-xs text-mut">
-                Pending:{' '}
-                {overview.metrics.clinical.appointmentsByStatus?.PENDING ?? 0} ·
-                Approved:{' '}
-                {overview.metrics.clinical.appointmentsByStatus?.APPROVED ?? 0}{' '}
-                · Offered Packages: {overview.metrics.clinical.totalPackages}
-              </div>
-            </button>
-          </div>
+            />
+          </StatCardGrid>
 
           {/* Pending Verification Queue */}
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
@@ -3086,203 +3023,132 @@ export const CentralRegistryPortal: React.FC = () => {
       {/* 5. CENTRAL REGISTRY NOTIFICATIONS SYSTEM                            */}
       {/* =================================================================== */}
       {!detailView && activeSection === 'notifications' && (
-        <div className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-semibold text-ink">
-                Central Registry Notifications
-              </h1>
-              <p className="text-sm text-mut mt-0.5">
-                Incoming BMDC doctor applications, healthcare facility license
-                submissions, and national governance alerts.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={handleMarkAllRead}
-              className="btn-secondary"
-            >
-              <CheckCheck className="w-4 h-4" />
-              <span>Mark All Read</span>
-            </button>
-          </div>
-
-          <DataList
-            title={`Verification Alerts & System Notifications (${unifiedRegistryNotifications.length})`}
-            data={unifiedRegistryNotifications}
-            getRowId={(r: any) => r.rowId}
-            emptyMessage="No notifications in this view."
-            toolbar={
-              <div className="flex flex-wrap items-center gap-2">
-                {(['ALL', 'PENDING', 'UNREAD'] as const).map((tab) => (
+        <NotificationsSection
+          pageTitle="Central Registry Notifications"
+          pageSubtitle="Incoming BMDC doctor applications, healthcare facility license submissions, and national governance alerts."
+          listTitle={`Verification Alerts & System Notifications (${unifiedRegistryNotifications.length})`}
+          emptyMessage="No notifications in this view."
+          rows={unifiedRegistryNotifications}
+          filterValue={notifFilter}
+          onFilterChange={setNotifFilter}
+          filterOptions={[
+            { value: 'ALL', label: 'All' },
+            { value: 'PENDING', label: 'Pending Verifications' },
+            { value: 'UNREAD', label: 'Unread' },
+          ]}
+          onMarkAllRead={handleMarkAllRead}
+          detailsHeader="Alert Details"
+          renderCategoryBadge={(row: any) => ({
+            label: row.category,
+            tone: row.isPendingAction
+              ? 'warning'
+              : row.isUnread
+                ? 'brand'
+                : 'neutral',
+          })}
+          renderDetails={(row: any) => {
+            const canNavigate = Boolean(
+              row.doctorId || row.workspaceId || row.patientId
+            );
+            return (
+              <div>
+                {canNavigate ? (
                   <button
-                    key={tab}
                     type="button"
-                    onClick={() => setNotifFilter(tab)}
-                    className={
-                      notifFilter === tab ? 'btn-primary' : 'btn-secondary'
-                    }
+                    onClick={() => {
+                      if (row.doctorId) {
+                        openDoctorPage(row.doctorId, 'notifications');
+                      } else if (row.workspaceId) {
+                        openWorkspacePage(row.workspaceId, 'notifications');
+                      } else if (row.patientId) {
+                        openPatientPage(row.patientId, 'notifications');
+                      }
+                    }}
+                    className={`text-left text-brand-800 hover:text-brand-900 underline underline-offset-2 ${
+                      row.isUnread ? 'font-semibold' : 'font-medium'
+                    }`}
                   >
-                    {tab === 'ALL'
-                      ? 'All'
-                      : tab === 'PENDING'
-                        ? 'Pending Verifications'
-                        : 'Unread'}
+                    {row.title}
                   </button>
-                ))}
+                ) : (
+                  <div
+                    className={`${
+                      row.isUnread ? 'font-semibold' : 'font-medium'
+                    } text-ink`}
+                  >
+                    {row.title}
+                  </div>
+                )}
+                <div className="text-sm text-mut mt-0.5">{row.message}</div>
               </div>
-            }
-            columns={[
-              {
-                key: 'category',
-                header: 'Category',
-                render: (row: any) => (
-                  <StatusBadge
-                    label={row.category}
-                    tone={
-                      row.isPendingAction
-                        ? 'warning'
-                        : row.isUnread
-                          ? 'brand'
-                          : 'neutral'
+            );
+          }}
+          renderActions={(row: any) => {
+            if (row.kind === 'PENDING_DOCTOR') {
+              return (
+                <div className="inline-flex items-center justify-end gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleUpdateDoctorStatus(row.doctorId, 'APPROVED')
                     }
-                  />
-                ),
-              },
-              {
-                key: 'details',
-                header: 'Alert Details',
-                render: (row: any) => {
-                  const canNavigate = Boolean(
-                    row.doctorId || row.workspaceId || row.patientId
-                  );
-                  return (
-                    <div>
-                      {canNavigate ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (row.doctorId) {
-                              openDoctorPage(row.doctorId, 'notifications');
-                            } else if (row.workspaceId) {
-                              openWorkspacePage(
-                                row.workspaceId,
-                                'notifications'
-                              );
-                            } else if (row.patientId) {
-                              openPatientPage(row.patientId, 'notifications');
-                            }
-                          }}
-                          className={`text-left text-brand-800 hover:text-brand-900 underline underline-offset-2 ${
-                            row.isUnread ? 'font-semibold' : 'font-medium'
-                          }`}
-                        >
-                          {row.title}
-                        </button>
-                      ) : (
-                        <div
-                          className={`${
-                            row.isUnread ? 'font-semibold' : 'font-medium'
-                          } text-ink`}
-                        >
-                          {row.title}
-                        </div>
-                      )}
-                      <div className="text-sm text-mut mt-0.5">
-                        {row.message}
-                      </div>
-                    </div>
-                  );
-                },
-              },
-              {
-                key: 'time',
-                header: 'Received',
-                render: (row: any) => (
-                  <span className="font-mono text-xs text-mut">
-                    {new Date(row.createdAt).toLocaleString()}
-                  </span>
-                ),
-              },
-              {
-                key: 'actions',
-                header: 'Actions',
-                align: 'right',
-                render: (row: any) => {
-                  if (row.kind === 'PENDING_DOCTOR') {
-                    return (
-                      <div className="inline-flex items-center justify-end gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleUpdateDoctorStatus(row.doctorId, 'APPROVED')
-                          }
-                          className="btn-primary !px-2.5 !py-1"
-                        >
-                          Approve
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleUpdateDoctorStatus(row.doctorId, 'DECLINED')
-                          }
-                          className="btn-danger !px-2.5 !py-1"
-                        >
-                          Decline
-                        </button>
-                      </div>
-                    );
-                  }
-                  if (row.kind === 'PENDING_WORKSPACE') {
-                    return (
-                      <div className="inline-flex items-center justify-end gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleUpdateWorkspaceStatus(
-                              row.workspaceId,
-                              'APPROVED'
-                            )
-                          }
-                          className="btn-primary !px-2.5 !py-1"
-                        >
-                          Approve
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleUpdateWorkspaceStatus(
-                              row.workspaceId,
-                              'DECLINED'
-                            )
-                          }
-                          className="btn-danger !px-2.5 !py-1"
-                        >
-                          Decline
-                        </button>
-                      </div>
-                    );
-                  }
-                  return (
-                    <div className="inline-flex items-center justify-end gap-1.5">
-                      {row.isUnread && row.notifId ? (
-                        <button
-                          type="button"
-                          onClick={() => handleMarkOneRead(row.notifId)}
-                          className="btn-secondary !px-2.5 !py-1"
-                        >
-                          Mark Read
-                        </button>
-                      ) : (
-                        <span className="text-xs text-mut">Read</span>
-                      )}
-                    </div>
-                  );
-                },
-              },
-            ]}
-          />
-        </div>
+                    className="btn-primary !px-2.5 !py-1"
+                  >
+                    Approve
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleUpdateDoctorStatus(row.doctorId, 'DECLINED')
+                    }
+                    className="btn-danger !px-2.5 !py-1"
+                  >
+                    Decline
+                  </button>
+                </div>
+              );
+            }
+            if (row.kind === 'PENDING_WORKSPACE') {
+              return (
+                <div className="inline-flex items-center justify-end gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleUpdateWorkspaceStatus(row.workspaceId, 'APPROVED')
+                    }
+                    className="btn-primary !px-2.5 !py-1"
+                  >
+                    Approve
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleUpdateWorkspaceStatus(row.workspaceId, 'DECLINED')
+                    }
+                    className="btn-danger !px-2.5 !py-1"
+                  >
+                    Decline
+                  </button>
+                </div>
+              );
+            }
+            return (
+              <div className="inline-flex items-center justify-end gap-1.5">
+                {row.isUnread && row.notifId ? (
+                  <button
+                    type="button"
+                    onClick={() => handleMarkOneRead(row.notifId)}
+                    className="btn-secondary !px-2.5 !py-1"
+                  >
+                    Mark Read
+                  </button>
+                ) : (
+                  <span className="text-xs text-mut">Read</span>
+                )}
+              </div>
+            );
+          }}
+        />
       )}
 
       {/* =================================================================== */}
