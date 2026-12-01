@@ -18,7 +18,7 @@ export const HealthPackagesTable: React.FC<HealthPackagesTableProps> = ({
   subtitle,
   packages,
   paginate = true,
-  pageSize = 6,
+  pageSize = 10,
   emptyMessage = 'No active health packages match your current filters.',
   headerActions,
   onInspectPackage,

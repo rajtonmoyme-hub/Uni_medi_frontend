@@ -44,7 +44,7 @@ export function DataList<T>({
   onRowClick,
   emptyMessage = "No records match the current view.",
   emptyAction,
-  pageSize = 6,
+  pageSize = 10,
   paginate = true,
   deferredBelowFold = false,
   selectable = false,
@@ -53,11 +53,7 @@ export function DataList<T>({
   onToggleAll,
 }: DataListProps<T>) {
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const [itemsPerPage, setItemsPerPage] = useState<number>(pageSize);
-
-  useEffect(() => {
-    setItemsPerPage(pageSize);
-  }, [pageSize]);
+  const itemsPerPage = pageSize;
 
   const totalItems = data.length;
   const totalPages = paginate
@@ -85,10 +81,6 @@ export function DataList<T>({
     for (let i = start; i <= end; i += 1) pageNumbers.push(i);
     if (end < totalPages) pageNumbers.push(totalPages);
   }
-
-  const pageSizeOptions = Array.from(new Set([5, pageSize, 10, 20, 50])).sort(
-    (a, b) => a - b,
-  );
 
   const resolvedSubtitle = subtitle || description;
   const allVisibleSelected =
@@ -249,7 +241,7 @@ export function DataList<T>({
           {/* Pagination Footer */}
           {paginate && (
             <div className="px-4 py-2.5 sm:px-5 border-t border-line bg-paper-2 flex flex-wrap items-center justify-between gap-3 text-xs text-mut">
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2">
                 <span>
                   Showing{" "}
                   <strong className="font-mono font-semibold text-ink">
@@ -260,24 +252,8 @@ export function DataList<T>({
                     {totalItems}
                   </strong>
                 </span>
-                <label className="inline-flex items-center gap-1.5">
-                  <span>Rows:</span>
-                  <select
-                    aria-label="Rows per page"
-                    value={itemsPerPage}
-                    onChange={(e) => {
-                      setItemsPerPage(Number(e.target.value));
-                      setCurrentPage(1);
-                    }}
-                    className="rounded border border-line bg-paper px-1.5 py-0.5 text-xs font-mono text-ink"
-                  >
-                    {pageSizeOptions.map((size) => (
-                      <option key={size} value={size}>
-                        {size}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <span aria-hidden="true">·</span>
+                <span className="font-mono">{itemsPerPage} per page</span>
               </div>
 
               <nav

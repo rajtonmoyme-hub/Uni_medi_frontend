@@ -26,7 +26,7 @@ export const MedicalRecordsTable: React.FC<MedicalRecordsTableProps> = ({
   subtitle,
   documents,
   paginate = true,
-  pageSize = 6,
+  pageSize = 10,
   emptyMessage = 'No medical records found.',
   headerActions,
   toolbar,
