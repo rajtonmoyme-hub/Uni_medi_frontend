@@ -2021,7 +2021,7 @@ export const LandingAndAuthPortal: React.FC = () => {
                       autoComplete="username"
                       value={loginIdentifier}
                       onChange={(e) => setLoginIdentifier(e.target.value)}
-                      placeholder="dghs@health.gov.bd"
+                      placeholder="dghs@gmail.com"
                       className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base text-ink"
                     />
                   </div>
@@ -2153,8 +2153,8 @@ export const LandingAndAuthPortal: React.FC = () => {
                 type="button"
                 onClick={() =>
                   handleQuickDemoLogin(
-                    'dghs@health.gov.bd',
-                    'DGHS@Admin2026!',
+                    'dghs@gmail.com',
+                    '12345678',
                     'CENTRAL_REGISTRY'
                   )
                 }
