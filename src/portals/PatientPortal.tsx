@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  AlertBanner,
   ChangePasswordCard,
   DataList,
   DocumentViewerModal,
@@ -77,6 +78,7 @@ function calculateAgeFromDob(dob?: string | null): string | null {
 
 export const PatientPortal: React.FC = () => {
   const {
+    user,
     actingPatientId,
     setActingPatientId,
     activeSection,
@@ -84,6 +86,14 @@ export const PatientPortal: React.FC = () => {
     refreshUserContext,
     refreshUnreadCount,
   } = useAuth();
+
+  const selfAccountType: "NORMAL" | "CHILD" | "OLD" =
+    user?.patient?.accountType === "CHILD" ||
+    user?.patient?.accountType === "OLD"
+      ? user.patient.accountType
+      : "NORMAL";
+  const isChildOrSeniorSelf =
+    selfAccountType === "CHILD" || selfAccountType === "OLD";
 
   const [dashboard, setDashboard] = useState<any>(null);
   const [vaultDocs, setVaultDocs] = useState<any[]>([]);
@@ -170,6 +180,7 @@ export const PatientPortal: React.FC = () => {
   const [famDirection, setFamDirection] = useState<string>("AS_MAINTAINER");
   const [famType, setFamType] = useState<string>("CHILD");
   const [famLabel, setFamLabel] = useState<string>("Son / Daughter");
+  const [famModalError, setFamModalError] = useState<string | null>(null);
 
   // Profile Form State
   const [profName, setProfName] = useState<string>("");
@@ -581,24 +592,51 @@ export const PatientPortal: React.FC = () => {
     }
   };
 
+  const openAddFamilyModal = () => {
+    setFamModalError(null);
+    setFamTargetId("");
+    if (isChildOrSeniorSelf) {
+      setFamDirection("AS_DEPENDENT");
+      setFamType(selfAccountType === "OLD" ? "OLD" : "CHILD");
+      setFamLabel(selfAccountType === "OLD" ? "Senior Parent" : "Child");
+    } else {
+      setFamDirection("AS_MAINTAINER");
+      setFamType("CHILD");
+      setFamLabel("Son / Daughter");
+    }
+    setAddFamilyModalOpen(true);
+  };
+
   const handleSendFamilyInvite = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFamModalError(null);
+    const effectiveDirection = isChildOrSeniorSelf
+      ? "AS_DEPENDENT"
+      : famDirection;
+    const effectiveType = isChildOrSeniorSelf
+      ? selfAccountType === "OLD"
+        ? "OLD"
+        : "CHILD"
+      : famType;
     try {
       const res = await apiRequest("/patient/family/invite", {
         method: "POST",
         body: {
           targetIdentifier: famTargetId,
-          direction: famDirection,
-          relationshipType: famType,
+          direction: effectiveDirection,
+          relationshipType: effectiveType,
           relationshipLabel: famLabel,
         },
       });
       showFeedback("success", res.message);
       setFamTargetId("");
+      setFamModalError(null);
       setAddFamilyModalOpen(false);
       await Promise.all([loadCoreData(), refreshUserContext()]);
     } catch (err: any) {
-      showFeedback("error", err.message);
+      const msg = err.message || "Unable to send family link request.";
+      setFamModalError(msg);
+      showFeedback("error", msg);
     }
   };
 
@@ -862,6 +900,10 @@ export const PatientPortal: React.FC = () => {
   ]);
 
   const patient = dashboard?.patient;
+  const isViewingDependentAccount =
+    isChildOrSeniorSelf ||
+    patient?.accountType === "CHILD" ||
+    patient?.accountType === "OLD";
   const vaultSummary = dashboard?.vaultSummary;
   const activeMedications: any[] = vaultSummary?.activeMedications || [];
   const recentLabHighlights: any[] = vaultSummary?.recentLabHighlights || [];
@@ -2004,23 +2046,32 @@ export const PatientPortal: React.FC = () => {
         <div className="space-y-5">
           <PageHeader
             title="Family"
-            subtitle="Linked child and senior family accounts managed under proxy access."
+            subtitle={
+              isChildOrSeniorSelf
+                ? "Your linked Standard adult Family Maintainers. Child and Senior accounts cannot become maintainers for other accounts."
+                : "Linked child and senior family accounts managed under proxy access."
+            }
             actions={
-              <button
-                type="button"
-                onClick={() => setAddFamilyModalOpen(true)}
-                className="btn-primary"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Add Member</span>
-              </button>
+              !actingPatientId ? (
+                <button
+                  type="button"
+                  onClick={openAddFamilyModal}
+                  className="btn-primary"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>
+                    {isChildOrSeniorSelf ? "Assign Maintainer" : "Add Member"}
+                  </span>
+                </button>
+              ) : undefined
             }
           />
 
-          {/* Active Dependent Proxy Switcher Cards */}
-          {unifiedFamilyRows.some(
-            (r) => r.roleKind === "DEPENDENT" && r.status === "ACTIVE",
-          ) && (
+          {/* Active Dependent Proxy Switcher Cards (Standard Maintainer accounts only) */}
+          {!isViewingDependentAccount &&
+            unifiedFamilyRows.some(
+              (r) => r.roleKind === "DEPENDENT" && r.status === "ACTIVE",
+            ) && (
             <section className="space-y-2.5">
               <h2 className="text-sm font-semibold text-ink-2">
                 Quick Proxy Account Switcher
@@ -2099,7 +2150,11 @@ export const PatientPortal: React.FC = () => {
             title={`Family Members (${unifiedFamilyRows.length})`}
             data={unifiedFamilyRows}
             getRowId={(r: any) => `${r.roleKind}-${r.id}`}
-            emptyMessage="No family members linked yet. Click Add Member to link a child or senior account."
+            emptyMessage={
+              isChildOrSeniorSelf
+                ? "No Family Maintainer linked yet. Click Assign Maintainer to link a Standard adult Patient account."
+                : "No family members linked yet. Click Add Member to link a child or senior account."
+            }
             columns={[
               {
                 key: "member",
@@ -2146,7 +2201,8 @@ export const PatientPortal: React.FC = () => {
                 align: "right",
                 render: (row: any) => (
                   <div className="inline-flex items-center justify-end gap-1.5">
-                    {row.roleKind === "DEPENDENT" &&
+                    {!isViewingDependentAccount &&
+                      row.roleKind === "DEPENDENT" &&
                       row.status === "ACTIVE" && (
                         <button
                           type="button"
@@ -3359,43 +3415,53 @@ export const PatientPortal: React.FC = () => {
         )}
       </ModalDialog>
 
-      {/* 6. Add Family Member Modal */}
+      {/* 6. Add Family Member / Assign Family Maintainer Modal */}
       <ModalDialog
         open={addFamilyModalOpen}
-        onClose={() => setAddFamilyModalOpen(false)}
-        title="Add Family Member"
-        subtitle="Link an existing child or senior Patient account to manage their records and appointments."
+        onClose={() => {
+          setAddFamilyModalOpen(false);
+          setFamModalError(null);
+        }}
+        title={
+          isChildOrSeniorSelf
+            ? "Assign Family Maintainer"
+            : "Add Family Dependent"
+        }
+        subtitle={
+          isChildOrSeniorSelf
+            ? "Link an existing Standard adult Patient account as your Family Maintainer. Child and Senior accounts cannot become maintainers."
+            : "Link an existing Child or Senior Patient account to manage their records and appointments."
+        }
       >
         <form onSubmit={handleSendFamilyInvite} className="space-y-4">
-          <div>
-            <label
-              htmlFor="fam-direction"
-              className="block text-sm font-medium text-ink-2 mb-1"
-            >
-              Link Role
-            </label>
-            <select
-              id="fam-direction"
-              value={famDirection}
-              onChange={(e) => setFamDirection(e.target.value)}
-              className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base text-ink"
-            >
-              <option value="AS_MAINTAINER">
-                I am the Maintainer (Add Child or Senior Dependent)
-              </option>
-              <option value="AS_DEPENDENT">
-                I am a Child/Senior Account (Assign My Maintainer)
-              </option>
-            </select>
-          </div>
+          {famModalError && (
+            <AlertBanner tone="danger" liveRole="alert">
+              {famModalError}
+            </AlertBanner>
+          )}
+
+          {!isChildOrSeniorSelf && (
+            <div className="rounded-md border border-line bg-paper-2 px-3 py-2 text-xs text-ink-2">
+              You are inviting a Child or Senior dependent as their{" "}
+              <strong>Family Maintainer</strong>.
+            </div>
+          )}
 
           <div>
             <label
               htmlFor="fam-target-id"
               className="block text-sm font-medium text-ink-2 mb-1"
             >
-              Member Patient ID, Email, or Phone
+              {isChildOrSeniorSelf
+                ? "Maintainer Patient ID, Email, or Phone"
+                : "Dependent Patient ID, Email, or Phone"}
             </label>
+            {isChildOrSeniorSelf && (
+              <span className="field-hint">
+                Must belong to an existing Standard adult Patient account (Child
+                and Senior accounts cannot be assigned as maintainers).
+              </span>
+            )}
             <input
               id="fam-target-id"
               type="text"
@@ -3404,30 +3470,41 @@ export const PatientPortal: React.FC = () => {
               autoCapitalize="none"
               spellCheck={false}
               value={famTargetId}
-              onChange={(e) => setFamTargetId(e.target.value)}
-              placeholder="PAT-2026-100002 or child@demo.bd"
+              onChange={(e) => {
+                setFamTargetId(e.target.value);
+                if (famModalError) setFamModalError(null);
+              }}
+              placeholder={
+                isChildOrSeniorSelf
+                  ? "PAT-2026-100001 or patient@demo.bd"
+                  : "PAT-2026-100002 or child@demo.bd"
+              }
               className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base text-ink"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label
-                htmlFor="fam-type"
-                className="block text-sm font-medium text-ink-2 mb-1"
-              >
-                Account Category
-              </label>
-              <select
-                id="fam-type"
-                value={famType}
-                onChange={(e) => setFamType(e.target.value)}
-                className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base text-ink"
-              >
-                <option value="CHILD">Child Account</option>
-                <option value="OLD">Senior Account</option>
-              </select>
-            </div>
+          <div
+            className={`grid grid-cols-1 ${isChildOrSeniorSelf ? "" : "sm:grid-cols-2"} gap-3`}
+          >
+            {!isChildOrSeniorSelf && (
+              <div>
+                <label
+                  htmlFor="fam-type"
+                  className="block text-sm font-medium text-ink-2 mb-1"
+                >
+                  Dependent Category
+                </label>
+                <select
+                  id="fam-type"
+                  value={famType}
+                  onChange={(e) => setFamType(e.target.value)}
+                  className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base text-ink"
+                >
+                  <option value="CHILD">Child Account</option>
+                  <option value="OLD">Senior Account</option>
+                </select>
+              </div>
+            )}
             <div>
               <label
                 htmlFor="fam-label"
@@ -3440,7 +3517,11 @@ export const PatientPortal: React.FC = () => {
                 type="text"
                 value={famLabel}
                 onChange={(e) => setFamLabel(e.target.value)}
-                placeholder="Son, Daughter, Parent"
+                placeholder={
+                  isChildOrSeniorSelf
+                    ? "Father, Mother, Son, Guardian"
+                    : "Son, Daughter, Parent"
+                }
                 className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base text-ink"
               />
             </div>
@@ -3449,13 +3530,16 @@ export const PatientPortal: React.FC = () => {
           <div className="pt-2 flex justify-end gap-2">
             <button
               type="button"
-              onClick={() => setAddFamilyModalOpen(false)}
+              onClick={() => {
+                setAddFamilyModalOpen(false);
+                setFamModalError(null);
+              }}
               className="btn-secondary"
             >
               Cancel
             </button>
             <button type="submit" className="btn-primary">
-              Send Invitation
+              {isChildOrSeniorSelf ? "Request Maintainer" : "Send Invitation"}
             </button>
           </div>
         </form>

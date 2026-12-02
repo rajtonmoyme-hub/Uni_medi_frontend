@@ -222,21 +222,21 @@ export const LandingAndAuthPortal: React.FC = () => {
   const validateMaintainerNow = async (
     rawIdentifier: string,
     accountTypeOverride?: 'NORMAL' | 'CHILD' | 'OLD'
-  ): Promise<boolean> => {
+  ): Promise<{ valid: boolean; error?: string }> => {
     const activeType = accountTypeOverride ?? patAccountType;
     const clean = rawIdentifier.trim();
     if (!clean) {
       setMaintainerVerifiedInfo(null);
       if (activeType === 'CHILD') {
+        const msg =
+          'A registered Standard adult Family Maintainer (Patient ID, email, or phone) is required for Child accounts.';
         setMaintainerCheckStatus('invalid');
-        setMaintainerError(
-          'A registered adult Family Maintainer (Patient ID, email, or phone) is required for Child accounts.'
-        );
-        return false;
+        setMaintainerError(msg);
+        return { valid: false, error: msg };
       }
       setMaintainerCheckStatus('idle');
       setMaintainerError('');
-      return true;
+      return { valid: true };
     }
 
     setMaintainerCheckStatus('checking');
@@ -249,15 +249,15 @@ export const LandingAndAuthPortal: React.FC = () => {
       setMaintainerCheckStatus('valid');
       setMaintainerVerifiedInfo(res.maintainer || null);
       setMaintainerError('');
-      return true;
+      return { valid: true };
     } catch (err: any) {
+      const msg =
+        err.message ||
+        'No registered Patient account found matching that Maintainer.';
       setMaintainerCheckStatus('invalid');
       setMaintainerVerifiedInfo(null);
-      setMaintainerError(
-        err.message ||
-          'No registered Patient account found matching that Maintainer.'
-      );
-      return false;
+      setMaintainerError(msg);
+      return { valid: false, error: msg };
     }
   };
 
@@ -271,17 +271,21 @@ export const LandingAndAuthPortal: React.FC = () => {
     const cleanMaintainer = patMaintainerId.trim();
 
     if (patAccountType === 'CHILD' && !cleanMaintainer) {
+      const msg =
+        'Please assign an existing registered Standard adult Patient as the Family Maintainer for this Child account.';
       setMaintainerCheckStatus('invalid');
-      setMaintainerError(
-        'Please assign an existing registered adult Patient as the Family Maintainer for this Child account.'
-      );
+      setMaintainerError(msg);
+      setError(msg);
       return;
     }
 
     if (patAccountType !== 'NORMAL' && cleanMaintainer) {
       if (maintainerCheckStatus !== 'valid') {
-        const ok = await validateMaintainerNow(cleanMaintainer);
-        if (!ok) return;
+        const check = await validateMaintainerNow(cleanMaintainer);
+        if (!check.valid) {
+          if (check.error) setError(check.error);
+          return;
+        }
       }
     }
 
@@ -291,7 +295,7 @@ export const LandingAndAuthPortal: React.FC = () => {
       (!cleanEmail || !cleanPhone)
     ) {
       setError(
-        'Please provide both Email and Phone, or assign a verified Family Maintainer for this Senior account.'
+        'Please provide both Email and Phone, or assign a verified Standard adult Family Maintainer for this Senior account.'
       );
       return;
     }
@@ -819,8 +823,8 @@ export const LandingAndAuthPortal: React.FC = () => {
                         <div className="mt-3 pt-3 border-t border-line space-y-2.5">
                           <p className="text-xs text-ink-2 bg-paper border border-line rounded px-2.5 py-2">
                             {isChildAccount
-                              ? 'Child accounts do not require their own email or phone number. Link a registered adult Family Maintainer below — the 6-digit verification code goes to the Maintainer’s email, and the child can sign in anytime using their generated Patient ID (PAT-...).'
-                              : 'Link an existing registered Family Maintainer if a family member will help manage this Senior account (email & phone become optional once a Maintainer is linked).'}
+                              ? 'Child accounts do not require their own email or phone number. Link a registered Standard adult Family Maintainer below (Child and Senior accounts cannot act as maintainers) — the 6-digit verification code goes to the Maintainer’s email, and the child can sign in anytime using their generated Patient ID (PAT-...).'
+                              : 'Link an existing registered Standard adult Family Maintainer if a family member will help manage this Senior account (Child and Senior accounts cannot act as maintainers; email & phone become optional once a Maintainer is linked).'}
                           </p>
 
                           <div>
@@ -1027,7 +1031,10 @@ export const LandingAndAuthPortal: React.FC = () => {
                     <button
                       type="submit"
                       disabled={
-                        submitting || maintainerCheckStatus === 'checking'
+                        submitting ||
+                        maintainerCheckStatus === 'checking' ||
+                        (patAccountType !== 'NORMAL' &&
+                          maintainerCheckStatus === 'invalid')
                       }
                       className="btn-primary w-full py-2"
                     >

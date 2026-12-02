@@ -182,9 +182,15 @@ export const AppShellLayout: React.FC<{ children: React.ReactNode }> = ({
 
   if (!user) return null;
 
-  const activeDependents = (user.maintainedDependents || []).filter(
-    (d: any) => d.status === "ACTIVE",
-  );
+  const isChildOrSeniorSelf =
+    user.patient?.accountType === "CHILD" ||
+    user.patient?.accountType === "OLD";
+
+  const activeDependents = isChildOrSeniorSelf
+    ? []
+    : (user.maintainedDependents || []).filter(
+        (d: any) => d.status === "ACTIVE",
+      );
 
   const identityTitle = user.isCentralRegistry
     ? user.centralRegistry?.name || "Central Registry"
