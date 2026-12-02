@@ -5,9 +5,11 @@ export interface PasswordInputProps {
   id?: string;
   name?: string;
   label: string;
+  hint?: string;
   value: string;
   onChange: (value: string) => void;
   autoComplete?: 'current-password' | 'new-password';
+  enterKeyHint?: React.InputHTMLAttributes<HTMLInputElement>['enterKeyHint'];
   placeholder?: string;
   required?: boolean;
   minLength?: number;
@@ -18,9 +20,11 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
   id,
   name = 'password',
   label,
+  hint,
   value,
   onChange,
   autoComplete = 'current-password',
+  enterKeyHint,
   placeholder,
   required = true,
   minLength,
@@ -28,6 +32,7 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
 }) => {
   const autoId = useId();
   const inputId = id || `password-${autoId}`;
+  const hintId = hint ? `${inputId}-hint` : undefined;
   const [visible, setVisible] = useState(false);
 
   return (
@@ -38,6 +43,11 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
       >
         {label}
       </label>
+      {hint && (
+        <span id={hintId} className="field-hint">
+          {hint}
+        </span>
+      )}
       <div className="flex gap-1.5">
         <input
           id={inputId}
@@ -48,6 +58,8 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
             minLength ?? (autoComplete === 'new-password' ? 6 : undefined)
           }
           autoComplete={autoComplete}
+          enterKeyHint={enterKeyHint}
+          aria-describedby={hintId}
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}

@@ -14,6 +14,7 @@ import { apiRequest } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import {
   AlertBanner,
+  ChangePasswordCard,
   DataList,
   DocumentViewerModal,
   ModalDialog,
@@ -1529,6 +1530,10 @@ export const DoctorPortal: React.FC = () => {
               </button>
             </div>
           </form>
+
+          <ChangePasswordCard
+            onSuccess={(msg) => setBannerMsg({ type: 'success', text: msg })}
+          />
         </div>
       )}
 

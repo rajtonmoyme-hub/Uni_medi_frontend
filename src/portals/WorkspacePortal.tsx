@@ -11,6 +11,7 @@ import { apiRequest } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import {
   AlertBanner,
+  ChangePasswordCard,
   DataList,
   DocumentViewerModal,
   ModalDialog,
@@ -2261,6 +2262,10 @@ export const WorkspacePortal: React.FC = () => {
               </div>
             </form>
           )}
+
+          <ChangePasswordCard
+            onSuccess={(msg) => setBannerMsg({ type: 'success', text: msg })}
+          />
         </div>
       )}
 

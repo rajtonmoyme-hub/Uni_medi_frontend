@@ -3,6 +3,9 @@ export type { AlertBannerProps, AlertBannerTone } from './AlertBanner';
 
 export { AppShellLayout } from './AppShellLayout';
 
+export { ChangePasswordCard } from './ChangePasswordCard';
+export type { ChangePasswordCardProps } from './ChangePasswordCard';
+
 export { DataList } from './DataList';
 export type { DataListColumn, DataListProps } from './DataList';
 

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  ChangePasswordCard,
   DataList,
   DocumentViewerModal,
   FilterTabs,
@@ -173,7 +174,6 @@ export const PatientPortal: React.FC = () => {
   // Profile Form State
   const [profName, setProfName] = useState<string>("");
   const [profPhone, setProfPhone] = useState<string>("");
-  const [profNewPassword, setProfNewPassword] = useState<string>("");
   const [profNid, setProfNid] = useState<string>("");
   const [profBloodGroup, setProfBloodGroup] = useState<string>("");
   const [profGender, setProfGender] = useState<string>("");
@@ -677,7 +677,6 @@ export const PatientPortal: React.FC = () => {
         body: {
           name: profName,
           phone: profPhone,
-          newPassword: profNewPassword || undefined,
           nationalId: profNid || undefined,
           bloodGroup: profBloodGroup,
           gender: profGender,
@@ -690,7 +689,6 @@ export const PatientPortal: React.FC = () => {
         },
       });
       showFeedback("success", res.message);
-      setProfNewPassword("");
       await Promise.all([loadCoreData(), refreshUserContext()]);
     } catch (err: any) {
       showFeedback("error", err.message);
@@ -2355,16 +2353,28 @@ export const PatientPortal: React.FC = () => {
                   htmlFor="prof-phone"
                   className="block text-sm font-medium text-ink-2 mb-1"
                 >
-                  Primary Phone <span aria-hidden="true">*</span>
+                  Primary Phone{" "}
+                  {patient?.accountType === "NORMAL" ? (
+                    <span aria-hidden="true">*</span>
+                  ) : (
+                    <span className="text-xs font-normal text-mut">
+                      (Optional)
+                    </span>
+                  )}
                 </label>
                 <input
                   id="prof-phone"
                   name="phone"
                   type="tel"
-                  required
+                  required={patient?.accountType === "NORMAL"}
                   autoComplete="tel"
                   value={profPhone}
                   onChange={(e) => setProfPhone(e.target.value)}
+                  placeholder={
+                    patient?.accountType === "CHILD"
+                      ? "Optional for Child account"
+                      : "+88017XXXXXXXX"
+                  }
                   className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base font-mono text-ink"
                 />
                 <div className="error-msg">
@@ -2439,8 +2449,8 @@ export const PatientPortal: React.FC = () => {
               </div>
             </div>
 
-            {/* Emergency Contact & National ID & Password */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {/* Emergency Contact & National ID */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label
                   htmlFor="prof-emergency"
@@ -2480,31 +2490,6 @@ export const PatientPortal: React.FC = () => {
                   onChange={(e) => setProfNid(e.target.value)}
                   className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base font-mono text-ink"
                 />
-              </div>
-              <div>
-                <label
-                  htmlFor="prof-new-password"
-                  className="block text-sm font-medium text-ink-2 mb-1"
-                >
-                  New Password (Optional)
-                </label>
-                <span className="field-hint">
-                  At least 6 characters (blank to keep)
-                </span>
-                <input
-                  id="prof-new-password"
-                  name="newPassword"
-                  type="password"
-                  minLength={6}
-                  autoComplete="new-password"
-                  value={profNewPassword}
-                  onChange={(e) => setProfNewPassword(e.target.value)}
-                  placeholder="Leave blank to keep"
-                  className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base text-ink"
-                />
-                <div className="error-msg">
-                  Password must be at least 6 characters long.
-                </div>
               </div>
             </div>
 
@@ -2646,6 +2631,15 @@ export const PatientPortal: React.FC = () => {
               </button>
             </div>
           </form>
+
+          <ChangePasswordCard
+            disabledNotice={
+              actingPatientId
+                ? "Password changes apply to your own signed-in account. Switch back from dependent proxy view to change your password."
+                : undefined
+            }
+            onSuccess={(msg) => showFeedback("success", msg)}
+          />
         </div>
       )}
 

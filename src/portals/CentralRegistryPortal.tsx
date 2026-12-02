@@ -10,6 +10,7 @@ import {
 import { apiRequest } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import {
+  ChangePasswordCard,
   DataList,
   DocumentViewerModal,
   NotificationsSection,
@@ -3212,6 +3213,8 @@ export const CentralRegistryPortal: React.FC = () => {
               </div>
             </dl>
           </div>
+
+          <ChangePasswordCard disabledNotice="Central Registry (DGHS) credentials are managed via server environment configuration (.env) rather than self-service password change." />
         </div>
       )}
 

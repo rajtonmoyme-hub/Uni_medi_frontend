@@ -128,9 +128,15 @@ export async function apiRequest<T = any>(
     !isAuthEndpoint &&
     localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY)
   ) {
-    const refreshedAccessToken = await attemptTokenRefresh();
-    if (refreshedAccessToken) {
-      response = await executeFetch(refreshedAccessToken);
+    const peek = await response
+      .clone()
+      .json()
+      .catch(() => ({}));
+    if (peek?.code !== 'INVALID_CURRENT_PASSWORD') {
+      const refreshedAccessToken = await attemptTokenRefresh();
+      if (refreshedAccessToken) {
+        response = await executeFetch(refreshedAccessToken);
+      }
     }
   }
 
