@@ -11,6 +11,7 @@ import { apiRequest } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import {
   AlertBanner,
+  ApproveAppointmentModal,
   ChangePasswordCard,
   DataList,
   DocumentViewerModal,
@@ -3109,192 +3110,31 @@ export const WorkspacePortal: React.FC = () => {
       </ModalDialog>
 
       {/* Approve & Assign Serial Number + Arrival Time Modal */}
-      <ModalDialog
-        open={Boolean(approvingApt)}
-        onClose={() => setApprovingApt(null)}
-        title={
-          approvingApt?.status === 'APPROVED'
-            ? 'Update Assigned Arrival Time & Serial'
-            : 'Approve Appointment & Assign Serial'
-        }
-        subtitle={
+      <ApproveAppointmentModal
+        appointment={approvingApt}
+        serial={approveSerial}
+        date={approveDate}
+        timeWindow={approveTimeWindow}
+        customTime={approveCustomTime}
+        notes={approveNotes}
+        submitting={approveSubmitting}
+        usedSerials={
           approvingApt
-            ? `${approvingApt.patient?.name} (${approvingApt.patient?.uniqueId}) · ${approvingApt.doctor?.patientUser?.name}`
-            : undefined
+            ? getAssignedSerialsForDoctorDate(
+                approvingApt.doctorId,
+                approveDate || approvingApt.appointmentDate,
+                approvingApt.id
+              )
+            : []
         }
-      >
-        {approvingApt && (() => {
-          const usedSerials = getAssignedSerialsForDoctorDate(
-            approvingApt.doctorId,
-            approveDate || approvingApt.appointmentDate,
-            approvingApt.id
-          );
-          const intervals: string[] =
-            Array.isArray(approvingApt.chamberArrivalIntervals) &&
-            approvingApt.chamberArrivalIntervals.length > 0
-              ? approvingApt.chamberArrivalIntervals
-              : [
-                  '3:00 PM - 4:00 PM',
-                  '4:00 PM - 5:00 PM',
-                  '5:00 PM - 6:00 PM',
-                  '6:00 PM - 7:00 PM',
-                ];
-          return (
-            <form
-              onSubmit={handleSubmitApproveAppointment}
-              className="space-y-4"
-            >
-              <div className="rounded-md border border-line bg-paper-2 p-3 text-xs space-y-1.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-mut">Doctor Chamber Window:</span>
-                  <span className="inline-flex items-center rounded border border-brand-200 bg-brand-50 px-2 py-0.5 font-mono font-semibold text-brand-800">
-                    {approvingApt.chamberSessionWindow ||
-                      approvingApt.timeSlot}
-                  </span>
-                </div>
-                <div className="text-mut">
-                  Schedule:{' '}
-                  <span className="text-ink-2">
-                    {approvingApt.chamberScheduleLabel || 'Configured Hours'}
-                    {approvingApt.chamberRoomNumber
-                      ? ` · ${approvingApt.chamberRoomNumber}`
-                      : ''}
-                  </span>
-                </div>
-                {approvingApt.reason && (
-                  <div className="text-mut">
-                    Patient Reason:{' '}
-                    <span className="text-ink-2">{approvingApt.reason}</span>
-                  </div>
-                )}
-                <div className="text-mut pt-1 border-t border-line">
-                  Assigned serials on{' '}
-                  <span className="font-mono text-ink-2">
-                    {approveDate || approvingApt.appointmentDate}
-                  </span>
-                  :{' '}
-                  <span className="font-mono text-ink">
-                    {usedSerials.length > 0
-                      ? usedSerials.map((s) => `#${s}`).join(', ')
-                      : 'None yet'}
-                  </span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label
-                    htmlFor="ws-approve-serial"
-                    className="block text-sm font-medium text-ink-2 mb-1"
-                  >
-                    Patient Serial Number
-                  </label>
-                  <input
-                    id="ws-approve-serial"
-                    type="number"
-                    min={1}
-                    step={1}
-                    required
-                    value={approveSerial}
-                    onChange={(e) => setApproveSerial(e.target.value)}
-                    placeholder="e.g. 4"
-                    className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base font-mono text-ink"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="ws-approve-date"
-                    className="block text-sm font-medium text-ink-2 mb-1"
-                  >
-                    Consultation Date
-                  </label>
-                  <input
-                    id="ws-approve-date"
-                    type="date"
-                    required
-                    value={approveDate}
-                    onChange={(e) => setApproveDate(e.target.value)}
-                    className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base font-mono text-ink"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="ws-approve-interval"
-                  className="block text-sm font-medium text-ink-2 mb-1"
-                >
-                  Assigned Arrival Time Window (Inside Session)
-                </label>
-                <select
-                  id="ws-approve-interval"
-                  required
-                  value={approveTimeWindow}
-                  onChange={(e) => setApproveTimeWindow(e.target.value)}
-                  className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base font-mono text-ink"
-                >
-                  {intervals.map((interval) => (
-                    <option key={interval} value={interval}>
-                      {interval}
-                    </option>
-                  ))}
-                  <option value="__CUSTOM__">Custom arrival interval...</option>
-                </select>
-                {approveTimeWindow === '__CUSTOM__' && (
-                  <input
-                    type="text"
-                    required
-                    value={approveCustomTime}
-                    onChange={(e) => setApproveCustomTime(e.target.value)}
-                    placeholder="e.g. 4:00 PM - 5:00 PM"
-                    className="mt-2 w-full rounded-md border border-line bg-paper px-3 py-2 text-base font-mono text-ink"
-                  />
-                )}
-                <p className="text-xs text-mut mt-1">
-                  The patient will be notified immediately with this arrival
-                  window and their serial number.
-                </p>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="ws-approve-notes"
-                  className="block text-sm font-medium text-ink-2 mb-1"
-                >
-                  Arrival Instructions / Room Note (Optional)
-                </label>
-                <input
-                  id="ws-approve-notes"
-                  type="text"
-                  value={approveNotes}
-                  onChange={(e) => setApproveNotes(e.target.value)}
-                  placeholder="e.g. Please report to Room 302 15 minutes early"
-                  className="w-full rounded-md border border-line bg-paper px-3 py-2 text-sm text-ink"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setApprovingApt(null)}
-                  className="btn-secondary"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={approveSubmitting}
-                  className="btn-primary"
-                >
-                  {approveSubmitting
-                    ? 'Confirming...'
-                    : `Confirm Serial #${approveSerial || '?'} & Notify Patient`}
-                </button>
-              </div>
-            </form>
-          );
-        })()}
-      </ModalDialog>
+        onClose={() => setApprovingApt(null)}
+        onSerialChange={setApproveSerial}
+        onDateChange={setApproveDate}
+        onTimeWindowChange={setApproveTimeWindow}
+        onCustomTimeChange={setApproveCustomTime}
+        onNotesChange={setApproveNotes}
+        onSubmit={handleSubmitApproveAppointment}
+      />
     </div>
   );
 };

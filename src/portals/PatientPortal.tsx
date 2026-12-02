@@ -24,6 +24,7 @@ import {
   ModalDialog,
   NotificationsSection,
   PageHeader,
+  RequestAppointmentModal,
   StatCard,
   StatCardGrid,
   StatusBadge,
@@ -3262,158 +3263,23 @@ export const PatientPortal: React.FC = () => {
       </ModalDialog>
 
       {/* 5. Request Appointment Modal */}
-      <ModalDialog
-        open={Boolean(bookingDoctor)}
+      <RequestAppointmentModal
+        doctor={bookingDoctor}
+        workspaceId={bookingWorkspaceId}
+        selectedChamber={selectedBookingChamber}
+        date={bookingDate}
+        reason={bookingReason}
+        error={bookingError}
+        submitting={bookingSubmitting}
         onClose={() => {
           setBookingDoctor(null);
           setBookingError(null);
         }}
-        title="Request Appointment"
-        subtitle={
-          bookingDoctor
-            ? `${bookingDoctor.name} (${bookingDoctor.specialty})`
-            : undefined
-        }
-      >
-        {bookingDoctor && (
-          <form onSubmit={handleBookAppointment} className="space-y-4">
-            {bookingError && (
-              <div
-                role="alert"
-                className="rounded-md border border-accent-100 bg-accent-50 px-3.5 py-2.5 text-sm text-accent-600"
-              >
-                {bookingError}
-              </div>
-            )}
-
-            <div>
-              <label
-                htmlFor="booking-workspace"
-                className="block text-sm font-medium text-ink-2 mb-1"
-              >
-                Select Hospital / Chamber
-              </label>
-              <select
-                id="booking-workspace"
-                required
-                value={bookingWorkspaceId}
-                onChange={(e) => setBookingWorkspaceId(e.target.value)}
-                className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base text-ink"
-              >
-                {(bookingDoctor.affiliations || []).map((aff: any) => (
-                  <option key={aff.workspaceId} value={aff.workspaceId}>
-                    {aff.workspaceName} ({aff.area || "Facility"}) —{" "}
-                    {Number(aff.consultationFee || 0).toLocaleString()} Tk ·{" "}
-                    {aff.schedule || "Standard Hours"}
-                  </option>
-                ))}
-                <option value="INDEPENDENT_CHAMBER">
-                  Independent Personal Chamber (
-                  {bookingDoctor.area || "Direct Consultation"}) —{" "}
-                  {Number(
-                    bookingDoctor.defaultConsultationFee || 1000,
-                  ).toLocaleString()}{" "}
-                  Tk
-                </option>
-              </select>
-            </div>
-
-            {selectedBookingChamber && (
-              <div className="rounded-md border border-line bg-paper-2 p-3.5 space-y-2 text-xs">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <div className="font-semibold text-ink text-sm">
-                      {selectedBookingChamber.name} (
-                      {selectedBookingChamber.area})
-                    </div>
-                    <div className="text-mut mt-0.5">
-                      Visiting Schedule: {selectedBookingChamber.schedule}
-                      {selectedBookingChamber.roomNumber
-                        ? ` · ${selectedBookingChamber.roomNumber}`
-                        : ""}
-                    </div>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <div className="text-mut">Consultation Fee</div>
-                    <div className="font-mono text-sm font-semibold text-brand-700">
-                      {selectedBookingChamber.fee.toLocaleString()} Tk
-                    </div>
-                  </div>
-                </div>
-                <div className="pt-2 border-t border-line flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-mut font-medium">
-                    Total Chamber Session Window:
-                  </span>
-                  <span className="inline-flex items-center rounded border border-brand-200 bg-brand-50 px-2 py-0.5 font-mono text-xs font-semibold text-brand-800">
-                    {selectedBookingChamber.sessionWindow}
-                  </span>
-                </div>
-                <p className="text-[11px] text-mut leading-relaxed">
-                  You do not need to pick an exact sub-slot. Once Hospital Front
-                  Desk staff accepts your request, you will be notified with
-                  your assigned <strong>Serial Number</strong> and exact{" "}
-                  <strong>Arrival Time Window</strong> (e.g., 4:00 PM - 5:00 PM,
-                  Serial #4).
-                </p>
-              </div>
-            )}
-
-            <div>
-              <label
-                htmlFor="booking-date"
-                className="block text-sm font-medium text-ink-2 mb-1"
-              >
-                Preferred Consultation Date
-              </label>
-              <input
-                id="booking-date"
-                type="date"
-                required
-                value={bookingDate}
-                onChange={(e) => setBookingDate(e.target.value)}
-                className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base font-mono text-ink"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="booking-reason"
-                className="block text-sm font-medium text-ink-2 mb-1"
-              >
-                Reason for Consultation
-              </label>
-              <input
-                id="booking-reason"
-                type="text"
-                value={bookingReason}
-                onChange={(e) => setBookingReason(e.target.value)}
-                placeholder="Routine checkup or symptoms..."
-                className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base text-ink"
-              />
-            </div>
-
-            <div className="pt-2 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setBookingDoctor(null);
-                  setBookingError(null);
-                }}
-                className="btn-secondary"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={bookingSubmitting}
-                className="btn-primary"
-              >
-                {bookingSubmitting ? "Submitting..." : "Submit Request"}
-              </button>
-            </div>
-          </form>
-        )}
-      </ModalDialog>
+        onWorkspaceChange={setBookingWorkspaceId}
+        onDateChange={setBookingDate}
+        onReasonChange={setBookingReason}
+        onSubmit={handleBookAppointment}
+      />
 
       {/* 6. Add Family Member / Assign Family Maintainer Modal */}
       <ModalDialog
