@@ -321,20 +321,7 @@ export const AppShellLayout: React.FC<{ children: React.ReactNode }> = ({
                 )}
               </div>
 
-              {/* Active Workspace Indicator (read-only badge for single hospital; selector only when user has multiple accepted memberships) */}
-              {activePersona === "WORKSPACE" &&
-                user.workspaces &&
-                user.workspaces.length === 1 && (
-                  <span
-                    title={user.workspaces[0].workspaceName}
-                    className="hidden md:inline-flex items-center gap-1.5 rounded-md border border-line bg-paper-2 px-2.5 py-1 text-xs font-medium text-ink max-w-[240px] truncate"
-                  >
-                    <Building2 className="w-3.5 h-3.5 text-brand-700 shrink-0" />
-                    <span className="truncate">
-                      {user.workspaces[0].workspaceName}
-                    </span>
-                  </span>
-                )}
+              {/* Active Workspace Selector (when in WORKSPACE mode with multiple memberships) */}
               {activePersona === "WORKSPACE" &&
                 user.workspaces &&
                 user.workspaces.length > 1 && (
