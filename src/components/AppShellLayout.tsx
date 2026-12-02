@@ -1,26 +1,26 @@
-import React, { useEffect, useMemo } from 'react';
 import {
-  PanelLeftClose,
-  PanelLeftOpen,
-  LayoutDashboard,
-  FileText,
-  Stethoscope,
-  Calendar,
-  Building2,
-  Users,
   Bell,
-  User,
-  QrCode,
-  FlaskConical,
-  Receipt,
-  Package,
-  Shield,
+  Building2,
+  Calendar,
   ClipboardList,
+  FileText,
+  FlaskConical,
+  LayoutDashboard,
   LogOut,
   Monitor,
+  Package,
+  PanelLeftClose,
+  PanelLeftOpen,
+  QrCode,
+  Receipt,
+  Shield,
   ShieldCheck,
-} from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+  Stethoscope,
+  User,
+  Users,
+} from "lucide-react";
+import React, { useEffect, useMemo } from "react";
+import { useAuth } from "../context/AuthContext";
 
 interface NavItem {
   id: string;
@@ -55,113 +55,113 @@ export const AppShellLayout: React.FC<{ children: React.ReactNode }> = ({
   const navItems: NavItem[] = useMemo(() => {
     if (!user) return [];
 
-    if (user.isCentralRegistry || activePersona === 'CENTRAL_REGISTRY') {
+    if (user.isCentralRegistry || activePersona === "CENTRAL_REGISTRY") {
       return [
-        { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-        { id: 'patients', label: 'Patients', icon: Users },
-        { id: 'doctors', label: 'Doctors', icon: Stethoscope },
-        { id: 'hospitals', label: 'Hospitals', icon: Building2 },
+        { id: "overview", label: "Overview", icon: LayoutDashboard },
+        { id: "patients", label: "Patients", icon: Users },
+        { id: "doctors", label: "Doctors", icon: Stethoscope },
+        { id: "hospitals", label: "Hospitals", icon: Building2 },
         {
-          id: 'notifications',
-          label: 'Notifications',
+          id: "notifications",
+          label: "Notifications",
           icon: Bell,
           badge: unreadNotificationCount,
         },
-        { id: 'profile', label: 'Profile', icon: User },
+        { id: "profile", label: "Profile", icon: User },
       ];
     }
 
-    if (activePersona === 'DOCTOR' && user.doctorProfile) {
+    if (activePersona === "DOCTOR" && user.doctorProfile) {
       return [
-        { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-        { id: 'consultations', label: 'Consultations', icon: QrCode },
-        { id: 'history', label: 'Patient History', icon: FileText },
-        { id: 'affiliations', label: 'Affiliations', icon: Building2 },
+        { id: "overview", label: "Overview", icon: LayoutDashboard },
+        { id: "consultations", label: "Consultations", icon: QrCode },
+        { id: "history", label: "Patient History", icon: FileText },
+        { id: "affiliations", label: "Affiliations", icon: Building2 },
         {
-          id: 'notifications',
-          label: 'Notifications',
+          id: "notifications",
+          label: "Notifications",
           icon: Bell,
           badge: unreadNotificationCount,
         },
-        { id: 'profile', label: 'Profile', icon: User },
+        { id: "profile", label: "Profile", icon: User },
       ];
     }
 
     if (
-      activePersona === 'WORKSPACE' &&
+      activePersona === "WORKSPACE" &&
       user.workspaces &&
       user.workspaces.length > 0
     ) {
       const hasPerm = (perm: string) =>
         effectiveWorkspacePermissions.includes(perm);
       const items: NavItem[] = [
-        { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+        { id: "overview", label: "Overview", icon: LayoutDashboard },
       ];
-      if (hasPerm('appointments.view')) {
+      if (hasPerm("appointments.view")) {
         items.push({
-          id: 'appointments',
-          label: 'Appointments',
+          id: "appointments",
+          label: "Appointments",
           icon: Calendar,
         });
       }
-      if (hasPerm('reports.view')) {
+      if (hasPerm("reports.view")) {
         items.push({
-          id: 'laboratory',
-          label: 'Laboratory',
+          id: "laboratory",
+          label: "Laboratory",
           icon: FlaskConical,
         });
       }
-      if (hasPerm('billing.view')) {
-        items.push({ id: 'billing', label: 'Billing', icon: Receipt });
+      if (hasPerm("billing.view")) {
+        items.push({ id: "billing", label: "Billing", icon: Receipt });
       }
-      if (hasPerm('doctors.view')) {
-        items.push({ id: 'doctors', label: 'Doctors', icon: Stethoscope });
+      if (hasPerm("doctors.view")) {
+        items.push({ id: "doctors", label: "Doctors", icon: Stethoscope });
       }
-      if (hasPerm('packages.view')) {
-        items.push({ id: 'packages', label: 'Packages', icon: Package });
+      if (hasPerm("packages.view")) {
+        items.push({ id: "packages", label: "Packages", icon: Package });
       }
-      if (hasPerm('staff.view')) {
-        items.push({ id: 'staff', label: 'Staff', icon: Users });
+      if (hasPerm("staff.view")) {
+        items.push({ id: "staff", label: "Staff", icon: Users });
       }
-      if (hasPerm('roles.manage')) {
+      if (hasPerm("roles.manage")) {
         items.push({
-          id: 'roles',
-          label: 'Roles & Permissions',
+          id: "roles",
+          label: "Roles & Permissions",
           icon: Shield,
         });
       }
-      if (hasPerm('staff.logs.view')) {
+      if (hasPerm("staff.logs.view")) {
         items.push({
-          id: 'audit_logs',
-          label: 'Audit Logs',
+          id: "audit_logs",
+          label: "Audit Logs",
           icon: ClipboardList,
         });
       }
       items.push({
-        id: 'notifications',
-        label: 'Notifications',
+        id: "notifications",
+        label: "Notifications",
         icon: Bell,
         badge: unreadNotificationCount,
       });
-      items.push({ id: 'profile', label: 'Profile', icon: User });
+      items.push({ id: "profile", label: "Profile", icon: User });
       return items;
     }
 
     // Default: Patient Portal
     return [
-      { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-      { id: 'records', label: 'Medical Records', icon: FileText },
-      { id: 'doctors', label: 'Doctors', icon: Stethoscope },
-      { id: 'appointments', label: 'Appointments', icon: Calendar },
-      { id: 'hospitals', label: 'Hospitals & Packages', icon: Building2 },
-      { id: 'family', label: 'Family', icon: Users },
+      { id: "overview", label: "Overview", icon: LayoutDashboard },
+      { id: "records", label: "Medical Records", icon: FileText },
+      { id: "doctors", label: "Doctors", icon: Stethoscope },
+      { id: "appointments", label: "Appointments", icon: Calendar },
+      { id: "hospitals", label: "Hospitals & Packages", icon: Building2 },
+      { id: "family", label: "Family", icon: Users },
       {
-        id: 'notifications',
-        label: 'Notifications',
+        id: "notifications",
+        label: "Notifications",
         icon: Bell,
         badge: unreadNotificationCount,
       },
-      { id: 'profile', label: 'Profile', icon: User },
+      { id: "profile", label: "Profile", icon: User },
     ];
   }, [
     user,
@@ -172,32 +172,32 @@ export const AppShellLayout: React.FC<{ children: React.ReactNode }> = ({
 
   useEffect(() => {
     if (navItems.length > 0 && !navItems.some((n) => n.id === activeSection)) {
-      setActiveSection('overview');
+      setActiveSection("overview");
     }
   }, [navItems, activeSection, setActiveSection]);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   }, [activeSection, sectionNavTick, activePersona, activeWorkspaceId]);
 
   if (!user) return null;
 
   const activeDependents = (user.maintainedDependents || []).filter(
-    (d: any) => d.status === 'ACTIVE'
+    (d: any) => d.status === "ACTIVE",
   );
 
   const identityTitle = user.isCentralRegistry
-    ? user.centralRegistry?.name || 'Central Registry'
-    : user.patient?.name || 'User';
+    ? user.centralRegistry?.name || "Central Registry"
+    : user.patient?.name || "User";
 
   const identityCode = user.isCentralRegistry
-    ? user.centralRegistry?.code || 'DGHS'
-    : activePersona === 'DOCTOR' && user.doctorProfile
+    ? user.centralRegistry?.code || "DGHS"
+    : activePersona === "DOCTOR" && user.doctorProfile
       ? user.doctorProfile.doctorIdCode
-      : activePersona === 'WORKSPACE' && user.workspaces?.length
+      : activePersona === "WORKSPACE" && user.workspaces?.length
         ? user.workspaces.find((w) => w.workspaceId === activeWorkspaceId)
             ?.workspaceCode || user.workspaces[0].workspaceCode
-        : user.patient?.uniqueId || '';
+        : user.patient?.uniqueId || "";
 
   return (
     <div className="min-h-screen min-h-dvh flex flex-col bg-paper-2 text-ink">
@@ -215,11 +215,11 @@ export const AppShellLayout: React.FC<{ children: React.ReactNode }> = ({
             type="button"
             onClick={toggleSidebar}
             aria-label={
-              sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'
+              sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"
             }
             aria-expanded={!sidebarCollapsed}
             className="btn-secondary !p-1.5"
-            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             {sidebarCollapsed ? (
               <PanelLeftOpen className="w-4 h-4 text-ink-2" />
@@ -254,16 +254,16 @@ export const AppShellLayout: React.FC<{ children: React.ReactNode }> = ({
               </span>
               <button
                 type="button"
-                onClick={() => setActiveSection('notifications')}
+                onClick={() => setActiveSection("notifications")}
                 aria-label="Open Central Registry notifications"
                 aria-current={
-                  activeSection === 'notifications' ? 'page' : undefined
+                  activeSection === "notifications" ? "page" : undefined
                 }
                 title="Notifications"
                 className={`btn-secondary !px-2.5 !py-1.5 ${
-                  activeSection === 'notifications'
-                    ? '!border-brand-700 !bg-brand-50 !text-brand-800 ring-1 ring-brand-700/20'
-                    : ''
+                  activeSection === "notifications"
+                    ? "!border-brand-700 !bg-brand-50 !text-brand-800 ring-1 ring-brand-700/20"
+                    : ""
                 }`}
               >
                 <Bell className="w-4 h-4 text-brand-700" />
@@ -284,11 +284,11 @@ export const AppShellLayout: React.FC<{ children: React.ReactNode }> = ({
               >
                 <button
                   type="button"
-                  onClick={() => setActivePersona('PATIENT')}
+                  onClick={() => setActivePersona("PATIENT")}
                   className={`px-2.5 py-1 rounded text-xs font-medium ${
-                    activePersona === 'PATIENT'
-                      ? 'bg-brand-700 text-white font-semibold'
-                      : 'text-ink-2 hover:bg-paper-3'
+                    activePersona === "PATIENT"
+                      ? "bg-brand-700 text-white font-semibold"
+                      : "text-ink-2 hover:bg-paper-3"
                   }`}
                 >
                   Patient
@@ -296,11 +296,11 @@ export const AppShellLayout: React.FC<{ children: React.ReactNode }> = ({
                 {user.doctorProfile && (
                   <button
                     type="button"
-                    onClick={() => setActivePersona('DOCTOR')}
+                    onClick={() => setActivePersona("DOCTOR")}
                     className={`px-2.5 py-1 rounded text-xs font-medium ${
-                      activePersona === 'DOCTOR'
-                        ? 'bg-brand-700 text-white font-semibold'
-                        : 'text-ink-2 hover:bg-paper-3'
+                      activePersona === "DOCTOR"
+                        ? "bg-brand-700 text-white font-semibold"
+                        : "text-ink-2 hover:bg-paper-3"
                     }`}
                   >
                     Doctor
@@ -309,11 +309,11 @@ export const AppShellLayout: React.FC<{ children: React.ReactNode }> = ({
                 {user.workspaces && user.workspaces.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => setActivePersona('WORKSPACE')}
+                    onClick={() => setActivePersona("WORKSPACE")}
                     className={`px-2.5 py-1 rounded text-xs font-medium ${
-                      activePersona === 'WORKSPACE'
-                        ? 'bg-brand-700 text-white font-semibold'
-                        : 'text-ink-2 hover:bg-paper-3'
+                      activePersona === "WORKSPACE"
+                        ? "bg-brand-700 text-white font-semibold"
+                        : "text-ink-2 hover:bg-paper-3"
                     }`}
                   >
                     Workspace
@@ -321,8 +321,21 @@ export const AppShellLayout: React.FC<{ children: React.ReactNode }> = ({
                 )}
               </div>
 
-              {/* Active Workspace Selector (when in WORKSPACE mode with multiple memberships) */}
-              {activePersona === 'WORKSPACE' &&
+              {/* Active Workspace Indicator (read-only badge for single hospital; selector only when user has multiple accepted memberships) */}
+              {activePersona === "WORKSPACE" &&
+                user.workspaces &&
+                user.workspaces.length === 1 && (
+                  <span
+                    title={user.workspaces[0].workspaceName}
+                    className="hidden md:inline-flex items-center gap-1.5 rounded-md border border-line bg-paper-2 px-2.5 py-1 text-xs font-medium text-ink max-w-[240px] truncate"
+                  >
+                    <Building2 className="w-3.5 h-3.5 text-brand-700 shrink-0" />
+                    <span className="truncate">
+                      {user.workspaces[0].workspaceName}
+                    </span>
+                  </span>
+                )}
+              {activePersona === "WORKSPACE" &&
                 user.workspaces &&
                 user.workspaces.length > 1 && (
                   <select
@@ -340,10 +353,10 @@ export const AppShellLayout: React.FC<{ children: React.ReactNode }> = ({
                 )}
 
               {/* Family Proxy Selector (when in PATIENT mode with active dependents) */}
-              {activePersona === 'PATIENT' && activeDependents.length > 0 && (
+              {activePersona === "PATIENT" && activeDependents.length > 0 && (
                 <select
                   aria-label="Select managed family account"
-                  value={actingPatientId || ''}
+                  value={actingPatientId || ""}
                   onChange={(e) =>
                     setActingPatientId(e.target.value ? e.target.value : null)
                   }
@@ -352,7 +365,8 @@ export const AppShellLayout: React.FC<{ children: React.ReactNode }> = ({
                   <option value="">Myself ({user.patient?.name})</option>
                   {activeDependents.map((rel: any) => (
                     <option key={rel.id} value={rel.dependent.id}>
-                      Managing: {rel.dependent.name} ({rel.dependent.accountType})
+                      Managing: {rel.dependent.name} (
+                      {rel.dependent.accountType})
                     </option>
                   ))}
                 </select>
@@ -361,16 +375,16 @@ export const AppShellLayout: React.FC<{ children: React.ReactNode }> = ({
               {/* Direct Route to Notifications Page */}
               <button
                 type="button"
-                onClick={() => setActiveSection('notifications')}
+                onClick={() => setActiveSection("notifications")}
                 aria-label="Open notifications page"
                 aria-current={
-                  activeSection === 'notifications' ? 'page' : undefined
+                  activeSection === "notifications" ? "page" : undefined
                 }
                 title="Notifications"
                 className={`btn-secondary !px-2.5 !py-1.5 ${
-                  activeSection === 'notifications'
-                    ? '!border-brand-700 !bg-brand-50 !text-brand-800 ring-1 ring-brand-700/20'
-                    : ''
+                  activeSection === "notifications"
+                    ? "!border-brand-700 !bg-brand-50 !text-brand-800 ring-1 ring-brand-700/20"
+                    : ""
                 }`}
               >
                 <Bell className="w-4 h-4 text-brand-700" />
@@ -386,14 +400,14 @@ export const AppShellLayout: React.FC<{ children: React.ReactNode }> = ({
           {/* Profile Icon Button in Top Navbar */}
           <button
             type="button"
-            onClick={() => setActiveSection('profile')}
+            onClick={() => setActiveSection("profile")}
             aria-label="Open profile"
-            aria-current={activeSection === 'profile' ? 'page' : undefined}
+            aria-current={activeSection === "profile" ? "page" : undefined}
             title={`Profile (${identityTitle})`}
             className={`btn-secondary !px-2.5 !py-1.5 ${
-              activeSection === 'profile'
-                ? '!border-brand-700 !bg-brand-50 !text-brand-800 ring-1 ring-brand-700/20'
-                : ''
+              activeSection === "profile"
+                ? "!border-brand-700 !bg-brand-50 !text-brand-800 ring-1 ring-brand-700/20"
+                : ""
             }`}
           >
             <User className="w-4 h-4 text-brand-700" />
@@ -406,7 +420,7 @@ export const AppShellLayout: React.FC<{ children: React.ReactNode }> = ({
         <aside
           aria-label="Section navigation"
           className={`${
-            sidebarCollapsed ? 'w-16' : 'w-60'
+            sidebarCollapsed ? "w-16" : "w-60"
           } shrink-0 sticky top-14 self-start h-[calc(100vh-3.5rem)] h-[calc(100dvh-3.5rem)] bg-paper border-r border-line flex flex-col justify-between z-30`}
         >
           <nav
@@ -423,21 +437,21 @@ export const AppShellLayout: React.FC<{ children: React.ReactNode }> = ({
                   onClick={() => setActiveSection(item.id)}
                   title={sidebarCollapsed ? item.label : undefined}
                   aria-label={sidebarCollapsed ? item.label : undefined}
-                  aria-current={isActive ? 'page' : undefined}
+                  aria-current={isActive ? "page" : undefined}
                   className={`w-full flex items-center ${
                     sidebarCollapsed
-                      ? 'justify-center px-2 py-2.5'
-                      : 'justify-between px-3 py-2'
+                      ? "justify-center px-2 py-2.5"
+                      : "justify-between px-3 py-2"
                   } rounded-md text-base transition-colors duration-150 ${
                     isActive
-                      ? 'bg-brand-700 text-white font-semibold shadow-sm ring-1 ring-brand-900/15'
-                      : 'text-ink-2 font-medium hover:bg-paper-2 hover:text-ink'
+                      ? "bg-brand-700 text-white font-semibold shadow-sm ring-1 ring-brand-900/15"
+                      : "text-ink-2 font-medium hover:bg-paper-2 hover:text-ink"
                   }`}
                 >
                   <span className="flex items-center gap-2.5 min-w-0">
                     <Icon
                       className={`w-4 h-4 shrink-0 ${
-                        isActive ? 'text-white' : 'text-mut'
+                        isActive ? "text-white" : "text-mut"
                       }`}
                     />
                     {!sidebarCollapsed && (
@@ -445,13 +459,13 @@ export const AppShellLayout: React.FC<{ children: React.ReactNode }> = ({
                     )}
                   </span>
                   {!sidebarCollapsed &&
-                    typeof item.badge === 'number' &&
+                    typeof item.badge === "number" &&
                     item.badge > 0 && (
                       <span
                         className={`rounded-full px-1.5 py-0.5 text-xs font-mono font-semibold ${
                           isActive
-                            ? 'bg-white text-brand-800'
-                            : 'bg-accent-50 text-accent-600 border border-accent-100'
+                            ? "bg-white text-brand-800"
+                            : "bg-accent-50 text-accent-600 border border-accent-100"
                         }`}
                       >
                         {item.badge}
@@ -477,10 +491,10 @@ export const AppShellLayout: React.FC<{ children: React.ReactNode }> = ({
             <button
               type="button"
               onClick={logout}
-              title={sidebarCollapsed ? 'Log Out' : undefined}
+              title={sidebarCollapsed ? "Log Out" : undefined}
               aria-label="Log Out"
               className={`btn-danger w-full justify-center ${
-                sidebarCollapsed ? '!p-2' : '!py-2'
+                sidebarCollapsed ? "!p-2" : "!py-2"
               }`}
             >
               <LogOut className="w-4 h-4 shrink-0" />

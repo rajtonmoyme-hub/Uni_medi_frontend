@@ -388,6 +388,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
           setActiveWorkspaceIdState(firstId);
           localStorage.setItem('ump_active_workspace_id', firstId);
         }
+      } else {
+        localStorage.removeItem('ump_active_workspace_id');
+        setActiveWorkspaceIdState(null);
       }
     },
     [setActiveSection]
