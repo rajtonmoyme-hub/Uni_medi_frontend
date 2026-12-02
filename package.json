@@ -1,6 +1,6 @@
 {
   "name": "unified-medi-frontend",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Unified Health Platform — Web & Electron Desktop Client (Windows & Linux)",
   "main": "electron/main.cjs",
   "scripts": {
