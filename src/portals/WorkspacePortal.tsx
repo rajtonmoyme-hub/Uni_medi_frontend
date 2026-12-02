@@ -75,6 +75,13 @@ export const WorkspacePortal: React.FC = () => {
 
   // Popup Modals State
   const [inspectedDoc, setInspectedDoc] = useState<any | null>(null);
+  const [approvingApt, setApprovingApt] = useState<any | null>(null);
+  const [approveSerial, setApproveSerial] = useState<string>('1');
+  const [approveDate, setApproveDate] = useState<string>('');
+  const [approveTimeWindow, setApproveTimeWindow] = useState<string>('');
+  const [approveCustomTime, setApproveCustomTime] = useState<string>('');
+  const [approveNotes, setApproveNotes] = useState<string>('');
+  const [approveSubmitting, setApproveSubmitting] = useState<boolean>(false);
   const [uploadReportOpen, setUploadReportOpen] = useState<boolean>(false);
   const [createInvoiceOpen, setCreateInvoiceOpen] = useState<boolean>(false);
   const [inviteDoctorOpen, setInviteDoctorOpen] = useState<boolean>(false);
@@ -363,6 +370,108 @@ export const WorkspacePortal: React.FC = () => {
   }, [loadSectionData]);
 
   // Action Handlers
+  const getAssignedSerialsForDoctorDate = (
+    doctorId: string,
+    date: string,
+    excludeAptId?: string
+  ): number[] => {
+    return appointments
+      .filter(
+        (a: any) =>
+          a.doctorId === doctorId &&
+          a.appointmentDate === date &&
+          a.id !== excludeAptId &&
+          ['APPROVED', 'RESCHEDULED', 'COMPLETED'].includes(a.status) &&
+          typeof a.serialNumber === 'number'
+      )
+      .map((a: any) => Number(a.serialNumber))
+      .sort((a: number, b: number) => a - b);
+  };
+
+  const openApproveAppointmentModal = (apt: any) => {
+    setApprovingApt(apt);
+    const targetDate = apt.appointmentDate || '';
+    setApproveDate(targetDate);
+    const usedSerials = getAssignedSerialsForDoctorDate(
+      apt.doctorId,
+      targetDate,
+      apt.id
+    );
+    const nextSerial =
+      apt.serialNumber ||
+      (usedSerials.length > 0 ? Math.max(...usedSerials) + 1 : 1);
+    setApproveSerial(String(nextSerial));
+
+    const intervals: string[] =
+      Array.isArray(apt.chamberArrivalIntervals) &&
+      apt.chamberArrivalIntervals.length > 0
+        ? apt.chamberArrivalIntervals
+        : [
+            '3:00 PM - 4:00 PM',
+            '4:00 PM - 5:00 PM',
+            '5:00 PM - 6:00 PM',
+            '6:00 PM - 7:00 PM',
+          ];
+
+    if (apt.status === 'APPROVED' && apt.timeSlot) {
+      if (intervals.includes(apt.timeSlot)) {
+        setApproveTimeWindow(apt.timeSlot);
+        setApproveCustomTime('');
+      } else {
+        setApproveTimeWindow('__CUSTOM__');
+        setApproveCustomTime(apt.timeSlot);
+      }
+    } else {
+      setApproveTimeWindow(intervals[0] || '__CUSTOM__');
+      setApproveCustomTime('');
+    }
+    setApproveNotes(apt.notes || '');
+  };
+
+  const handleSubmitApproveAppointment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!workspaceId || !approvingApt) return;
+    const parsedSerial = Number(approveSerial);
+    if (!Number.isInteger(parsedSerial) || parsedSerial < 1) {
+      notify('error', 'Please enter a valid positive Serial Number (e.g., 1, 2, 3...).');
+      return;
+    }
+    const finalSlot =
+      approveTimeWindow === '__CUSTOM__'
+        ? approveCustomTime.trim()
+        : approveTimeWindow.trim();
+    if (!finalSlot) {
+      notify(
+        'error',
+        'Please select or enter an arrival time window (e.g., 4:00 PM - 5:00 PM).'
+      );
+      return;
+    }
+    setApproveSubmitting(true);
+    try {
+      const res = await apiRequest<{ message: string }>(
+        `/workspaces/${workspaceId}/appointments/${approvingApt.id}`,
+        {
+          method: 'PATCH',
+          body: {
+            status: 'APPROVED',
+            serialNumber: parsedSerial,
+            timeSlot: finalSlot,
+            appointmentDate: approveDate || approvingApt.appointmentDate,
+            notes: approveNotes.trim() || undefined,
+          },
+        }
+      );
+      notify('success', res.message);
+      setApprovingApt(null);
+      await Promise.all([loadSectionData(), loadWorkspaceContext()]);
+    } catch (err: any) {
+      notify('error', err.message);
+    } finally {
+      setApproveSubmitting(false);
+    }
+  };
+
   const handleUpdateAppointment = async (
     appointmentId: string,
     status: string,
@@ -1017,12 +1126,47 @@ export const WorkspacePortal: React.FC = () => {
               },
               {
                 key: 'slot',
-                header: 'Date & Slot',
-                render: (apt: any) => (
-                  <span className="font-mono text-sm">
-                    {apt.appointmentDate} · {apt.timeSlot}
-                  </span>
-                ),
+                header: 'Date, Arrival Time & Serial',
+                render: (apt: any) => {
+                  const isAssigned = [
+                    'APPROVED',
+                    'RESCHEDULED',
+                    'COMPLETED',
+                  ].includes(apt.status);
+                  return (
+                    <div className="space-y-0.5">
+                      <div className="font-mono text-sm text-ink">
+                        {apt.appointmentDate} ·{' '}
+                        <span
+                          className={
+                            isAssigned
+                              ? 'font-semibold text-brand-700'
+                              : 'text-ink-2'
+                          }
+                        >
+                          {apt.timeSlot}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                        {apt.serialNumber ? (
+                          <span className="inline-flex items-center rounded border border-brand-200 bg-brand-50 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-brand-800">
+                            Serial #{apt.serialNumber}
+                          </span>
+                        ) : (
+                          <span className="text-mut">
+                            Session: {apt.chamberSessionWindow || apt.timeSlot}{' '}
+                            · Serial pending
+                          </span>
+                        )}
+                      </div>
+                      {apt.notes && (
+                        <div className="text-xs text-mut max-w-xs truncate">
+                          Note: {apt.notes}
+                        </div>
+                      )}
+                    </div>
+                  );
+                },
               },
               {
                 key: 'status',
@@ -1039,24 +1183,31 @@ export const WorkspacePortal: React.FC = () => {
                       {apt.status === 'PENDING' && (
                         <button
                           type="button"
-                          onClick={() =>
-                            handleUpdateAppointment(apt.id, 'APPROVED')
-                          }
+                          onClick={() => openApproveAppointmentModal(apt)}
                           className="btn-primary !px-2.5 !py-1"
                         >
-                          Approve
+                          Approve &amp; Assign
                         </button>
                       )}
                       {apt.status === 'APPROVED' && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleUpdateAppointment(apt.id, 'COMPLETED')
-                          }
-                          className="btn-primary !px-2.5 !py-1"
-                        >
-                          Complete
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => openApproveAppointmentModal(apt)}
+                            className="btn-secondary !px-2.5 !py-1"
+                          >
+                            Edit Slot
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleUpdateAppointment(apt.id, 'COMPLETED')
+                            }
+                            className="btn-primary !px-2.5 !py-1"
+                          >
+                            Complete
+                          </button>
+                        </>
                       )}
                       {['PENDING', 'APPROVED'].includes(apt.status) && (
                         <button
@@ -2950,6 +3101,194 @@ export const WorkspacePortal: React.FC = () => {
             </button>
           </div>
         </form>
+      </ModalDialog>
+
+      {/* Approve & Assign Serial Number + Arrival Time Modal */}
+      <ModalDialog
+        open={Boolean(approvingApt)}
+        onClose={() => setApprovingApt(null)}
+        title={
+          approvingApt?.status === 'APPROVED'
+            ? 'Update Assigned Arrival Time & Serial'
+            : 'Approve Appointment & Assign Serial'
+        }
+        subtitle={
+          approvingApt
+            ? `${approvingApt.patient?.name} (${approvingApt.patient?.uniqueId}) · ${approvingApt.doctor?.patientUser?.name}`
+            : undefined
+        }
+      >
+        {approvingApt && (() => {
+          const usedSerials = getAssignedSerialsForDoctorDate(
+            approvingApt.doctorId,
+            approveDate || approvingApt.appointmentDate,
+            approvingApt.id
+          );
+          const intervals: string[] =
+            Array.isArray(approvingApt.chamberArrivalIntervals) &&
+            approvingApt.chamberArrivalIntervals.length > 0
+              ? approvingApt.chamberArrivalIntervals
+              : [
+                  '3:00 PM - 4:00 PM',
+                  '4:00 PM - 5:00 PM',
+                  '5:00 PM - 6:00 PM',
+                  '6:00 PM - 7:00 PM',
+                ];
+          return (
+            <form
+              onSubmit={handleSubmitApproveAppointment}
+              className="space-y-4"
+            >
+              <div className="rounded-md border border-line bg-paper-2 p-3 text-xs space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-mut">Doctor Chamber Window:</span>
+                  <span className="inline-flex items-center rounded border border-brand-200 bg-brand-50 px-2 py-0.5 font-mono font-semibold text-brand-800">
+                    {approvingApt.chamberSessionWindow ||
+                      approvingApt.timeSlot}
+                  </span>
+                </div>
+                <div className="text-mut">
+                  Schedule:{' '}
+                  <span className="text-ink-2">
+                    {approvingApt.chamberScheduleLabel || 'Configured Hours'}
+                    {approvingApt.chamberRoomNumber
+                      ? ` · ${approvingApt.chamberRoomNumber}`
+                      : ''}
+                  </span>
+                </div>
+                {approvingApt.reason && (
+                  <div className="text-mut">
+                    Patient Reason:{' '}
+                    <span className="text-ink-2">{approvingApt.reason}</span>
+                  </div>
+                )}
+                <div className="text-mut pt-1 border-t border-line">
+                  Assigned serials on{' '}
+                  <span className="font-mono text-ink-2">
+                    {approveDate || approvingApt.appointmentDate}
+                  </span>
+                  :{' '}
+                  <span className="font-mono text-ink">
+                    {usedSerials.length > 0
+                      ? usedSerials.map((s) => `#${s}`).join(', ')
+                      : 'None yet'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label
+                    htmlFor="ws-approve-serial"
+                    className="block text-sm font-medium text-ink-2 mb-1"
+                  >
+                    Patient Serial Number
+                  </label>
+                  <input
+                    id="ws-approve-serial"
+                    type="number"
+                    min={1}
+                    step={1}
+                    required
+                    value={approveSerial}
+                    onChange={(e) => setApproveSerial(e.target.value)}
+                    placeholder="e.g. 4"
+                    className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base font-mono text-ink"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="ws-approve-date"
+                    className="block text-sm font-medium text-ink-2 mb-1"
+                  >
+                    Consultation Date
+                  </label>
+                  <input
+                    id="ws-approve-date"
+                    type="date"
+                    required
+                    value={approveDate}
+                    onChange={(e) => setApproveDate(e.target.value)}
+                    className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base font-mono text-ink"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="ws-approve-interval"
+                  className="block text-sm font-medium text-ink-2 mb-1"
+                >
+                  Assigned Arrival Time Window (Inside Session)
+                </label>
+                <select
+                  id="ws-approve-interval"
+                  required
+                  value={approveTimeWindow}
+                  onChange={(e) => setApproveTimeWindow(e.target.value)}
+                  className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base font-mono text-ink"
+                >
+                  {intervals.map((interval) => (
+                    <option key={interval} value={interval}>
+                      {interval}
+                    </option>
+                  ))}
+                  <option value="__CUSTOM__">Custom arrival interval...</option>
+                </select>
+                {approveTimeWindow === '__CUSTOM__' && (
+                  <input
+                    type="text"
+                    required
+                    value={approveCustomTime}
+                    onChange={(e) => setApproveCustomTime(e.target.value)}
+                    placeholder="e.g. 4:00 PM - 5:00 PM"
+                    className="mt-2 w-full rounded-md border border-line bg-paper px-3 py-2 text-base font-mono text-ink"
+                  />
+                )}
+                <p className="text-xs text-mut mt-1">
+                  The patient will be notified immediately with this arrival
+                  window and their serial number.
+                </p>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="ws-approve-notes"
+                  className="block text-sm font-medium text-ink-2 mb-1"
+                >
+                  Arrival Instructions / Room Note (Optional)
+                </label>
+                <input
+                  id="ws-approve-notes"
+                  type="text"
+                  value={approveNotes}
+                  onChange={(e) => setApproveNotes(e.target.value)}
+                  placeholder="e.g. Please report to Room 302 15 minutes early"
+                  className="w-full rounded-md border border-line bg-paper px-3 py-2 text-sm text-ink"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setApprovingApt(null)}
+                  className="btn-secondary"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={approveSubmitting}
+                  className="btn-primary"
+                >
+                  {approveSubmitting
+                    ? 'Confirming...'
+                    : `Confirm Serial #${approveSerial || '?'} & Notify Patient`}
+                </button>
+              </div>
+            </form>
+          );
+        })()}
       </ModalDialog>
     </div>
   );

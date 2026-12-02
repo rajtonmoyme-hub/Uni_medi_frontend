@@ -519,14 +519,12 @@ export const PatientPortal: React.FC = () => {
     const firstAff = doc.affiliations?.[0];
     const firstAffWs = firstAff?.workspaceId;
     setBookingWorkspaceId(firstAffWs || "INDEPENDENT_CHAMBER");
-    const initialSlots: string[] = firstAffWs
-      ? firstAff?.availableSlots?.length
-        ? firstAff.availableSlots
-        : ["05:00 PM", "06:00 PM", "07:00 PM", "08:00 PM"]
-      : doc.independentSlots?.length
-        ? doc.independentSlots
-        : ["05:00 PM", "06:00 PM", "07:00 PM", "08:00 PM"];
-    setBookingSlot(initialSlots[0] || "06:00 PM");
+    const initialWindow = firstAffWs
+      ? firstAff?.sessionWindow || firstAff?.schedule || "5:00 PM - 9:00 PM"
+      : doc.independentSessionWindow ||
+        doc.independentSchedule ||
+        "5:00 PM - 9:00 PM";
+    setBookingSlot(initialWindow);
   };
 
   const handleBookAppointment = async (e: React.FormEvent) => {
@@ -549,7 +547,7 @@ export const PatientPortal: React.FC = () => {
           doctorId: bookingDoctor.id,
           workspaceId: selectedWs,
           appointmentDate: bookingDate,
-          timeSlot: bookingSlot,
+          timeSlot: selectedBookingChamber?.sessionWindow || bookingSlot,
           reason: bookingReason.trim() || "Specialist Consultation",
         },
       });
@@ -883,19 +881,17 @@ export const PatientPortal: React.FC = () => {
   const selectedBookingChamber = useMemo(() => {
     if (!bookingDoctor) return null;
     if (!bookingWorkspaceId || bookingWorkspaceId === "INDEPENDENT_CHAMBER") {
-      const indepSlots: string[] =
-        Array.isArray(bookingDoctor.independentSlots) &&
-        bookingDoctor.independentSlots.length > 0
-          ? bookingDoctor.independentSlots
-          : ["05:00 PM", "06:00 PM", "07:00 PM", "08:00 PM"];
+      const scheduleText =
+        bookingDoctor.independentSchedule ||
+        "Sat, Mon, Wed: 5:00 PM - 9:00 PM";
+      const sessionWindow =
+        bookingDoctor.independentSessionWindow || scheduleText;
       return {
         name: "Independent Personal Chamber",
         area: bookingDoctor.area || "Direct Consultation",
         fee: Number(bookingDoctor.defaultConsultationFee || 1000),
-        schedule:
-          bookingDoctor.independentSchedule ||
-          "Sat, Mon, Wed: 5:00 PM - 9:00 PM",
-        availableSlots: indepSlots,
+        schedule: scheduleText,
+        sessionWindow,
         roomNumber: null,
       };
     }
@@ -903,25 +899,21 @@ export const PatientPortal: React.FC = () => {
       (a: any) => a.workspaceId === bookingWorkspaceId,
     );
     if (!found) return null;
-    const affSlots: string[] =
-      Array.isArray(found.availableSlots) && found.availableSlots.length > 0
-        ? found.availableSlots
-        : ["05:00 PM", "06:00 PM", "07:00 PM", "08:00 PM"];
+    const scheduleText = found.schedule || "Standard Hours";
     return {
       name: found.workspaceName,
       area: found.area || "Hospital Chamber",
       fee: Number(found.consultationFee || 1000),
-      schedule: found.schedule || "Standard Hours",
-      availableSlots: affSlots,
+      schedule: scheduleText,
+      sessionWindow: found.sessionWindow || scheduleText,
       roomNumber: found.roomNumber || null,
     };
   }, [bookingDoctor, bookingWorkspaceId]);
 
   useEffect(() => {
     if (!selectedBookingChamber) return;
-    const slots = selectedBookingChamber.availableSlots || [];
-    if (slots.length > 0 && !slots.includes(bookingSlot)) {
-      setBookingSlot(slots[0]);
+    if (selectedBookingChamber.sessionWindow !== bookingSlot) {
+      setBookingSlot(selectedBookingChamber.sessionWindow);
     }
   }, [selectedBookingChamber, bookingSlot]);
 
@@ -1151,12 +1143,43 @@ export const PatientPortal: React.FC = () => {
               },
               {
                 key: "schedule",
-                header: "Date & Configured Slot",
-                render: (apt: any) => (
-                  <span className="font-mono text-sm">
-                    {apt.appointmentDate} · {apt.timeSlot}
-                  </span>
-                ),
+                header: "Schedule & Serial",
+                render: (apt: any) => {
+                  const isConfirmed =
+                    apt.status === "APPROVED" ||
+                    apt.status === "RESCHEDULED" ||
+                    apt.status === "COMPLETED";
+                  return (
+                    <div className="space-y-0.5">
+                      <div className="font-mono text-sm text-ink">
+                        {apt.appointmentDate} ·{" "}
+                        <span
+                          className={
+                            isConfirmed
+                              ? "font-semibold text-brand-700"
+                              : "text-ink-2"
+                          }
+                        >
+                          {apt.timeSlot}
+                        </span>
+                      </div>
+                      <div className="text-xs text-mut">
+                        {isConfirmed && apt.serialNumber ? (
+                          <span className="inline-flex items-center rounded border border-brand-200 bg-brand-50 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-brand-800">
+                            Assigned Serial #{apt.serialNumber}
+                          </span>
+                        ) : (
+                          "Chamber session window — awaiting staff confirmation"
+                        )}
+                      </div>
+                      {apt.notes && (
+                        <div className="text-xs text-ink-2">
+                          Note: {apt.notes}
+                        </div>
+                      )}
+                    </div>
+                  );
+                },
               },
               {
                 key: "status",
@@ -1766,26 +1789,52 @@ export const PatientPortal: React.FC = () => {
               },
               {
                 key: "schedule",
-                header: "Date & Slot",
-                render: (apt: any) => (
-                  <span className="font-mono text-sm">
-                    {apt.appointmentDate} · {apt.timeSlot}
-                  </span>
-                ),
+                header: "Date & Assigned Time",
+                render: (apt: any) => {
+                  const isConfirmed =
+                    apt.status === "APPROVED" ||
+                    apt.status === "RESCHEDULED" ||
+                    apt.status === "COMPLETED";
+                  return (
+                    <div className="space-y-0.5">
+                      <div className="font-mono text-sm text-ink">
+                        {apt.appointmentDate}
+                      </div>
+                      <div
+                        className={`font-mono text-xs ${
+                          isConfirmed
+                            ? "font-semibold text-brand-700"
+                            : "text-mut"
+                        }`}
+                      >
+                        {isConfirmed
+                          ? `Arrival: ${apt.timeSlot}`
+                          : `Session: ${apt.timeSlot}`}
+                      </div>
+                      {apt.notes && (
+                        <div className="text-xs text-ink-2 max-w-xs">
+                          {apt.notes}
+                        </div>
+                      )}
+                    </div>
+                  );
+                },
               },
               {
                 key: "feeAndSerial",
                 header: "Fee & Serial",
                 render: (apt: any) => (
-                  <div className="font-mono text-xs space-y-0.5">
+                  <div className="font-mono text-xs space-y-1">
                     <div className="font-semibold text-brand-700">
                       {Number(apt.consultationFee || 0).toLocaleString()} Tk
                     </div>
-                    <div className="text-mut">
-                      {apt.serialNumber
-                        ? `Serial #${apt.serialNumber}`
-                        : "Serial Pending"}
-                    </div>
+                    {apt.serialNumber ? (
+                      <span className="inline-flex items-center rounded border border-brand-200 bg-brand-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-brand-800">
+                        Serial #{apt.serialNumber}
+                      </span>
+                    ) : (
+                      <div className="text-mut">Serial Pending</div>
+                    )}
                   </div>
                 ),
               },
@@ -3220,15 +3269,15 @@ export const PatientPortal: React.FC = () => {
             </div>
 
             {selectedBookingChamber && (
-              <div className="rounded-md border border-line bg-paper-2 p-3 space-y-2 text-xs">
+              <div className="rounded-md border border-line bg-paper-2 p-3.5 space-y-2 text-xs">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <div className="font-semibold text-ink">
+                    <div className="font-semibold text-ink text-sm">
                       {selectedBookingChamber.name} (
                       {selectedBookingChamber.area})
                     </div>
                     <div className="text-mut mt-0.5">
-                      Schedule: {selectedBookingChamber.schedule}
+                      Visiting Schedule: {selectedBookingChamber.schedule}
                       {selectedBookingChamber.roomNumber
                         ? ` · ${selectedBookingChamber.roomNumber}`
                         : ""}
@@ -3241,73 +3290,39 @@ export const PatientPortal: React.FC = () => {
                     </div>
                   </div>
                 </div>
-                <div className="pt-1.5 border-t border-line flex flex-wrap items-center gap-1.5">
+                <div className="pt-2 border-t border-line flex flex-wrap items-center justify-between gap-2">
                   <span className="text-mut font-medium">
-                    Configured Slots:
+                    Total Chamber Session Window:
                   </span>
-                  {(selectedBookingChamber.availableSlots || []).map(
-                    (slot: string) => (
-                      <span
-                        key={slot}
-                        className="inline-flex items-center rounded bg-paper border border-line px-1.5 py-0.5 font-mono text-[11px] text-brand-700"
-                      >
-                        {slot}
-                      </span>
-                    ),
-                  )}
+                  <span className="inline-flex items-center rounded border border-brand-200 bg-brand-50 px-2 py-0.5 font-mono text-xs font-semibold text-brand-800">
+                    {selectedBookingChamber.sessionWindow}
+                  </span>
                 </div>
+                <p className="text-[11px] text-mut leading-relaxed">
+                  You do not need to pick an exact sub-slot. Once Hospital Front
+                  Desk staff accepts your request, you will be notified with
+                  your assigned <strong>Serial Number</strong> and exact{" "}
+                  <strong>Arrival Time Window</strong> (e.g., 4:00 PM - 5:00 PM,
+                  Serial #4).
+                </p>
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label
-                  htmlFor="booking-date"
-                  className="block text-sm font-medium text-ink-2 mb-1"
-                >
-                  Preferred Date
-                </label>
-                <input
-                  id="booking-date"
-                  type="date"
-                  required
-                  value={bookingDate}
-                  onChange={(e) => setBookingDate(e.target.value)}
-                  className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base font-mono text-ink"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="booking-slot"
-                  className="block text-sm font-medium text-ink-2 mb-1"
-                >
-                  Available Time Slot (Configured by Chamber)
-                </label>
-                <select
-                  id="booking-slot"
-                  required
-                  value={bookingSlot}
-                  onChange={(e) => setBookingSlot(e.target.value)}
-                  className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base font-mono text-ink"
-                >
-                  {(
-                    selectedBookingChamber?.availableSlots || [
-                      "05:00 PM",
-                      "06:00 PM",
-                      "07:00 PM",
-                      "08:00 PM",
-                    ]
-                  ).map((slot: string) => (
-                    <option key={slot} value={slot}>
-                      {slot}
-                    </option>
-                  ))}
-                </select>
-                <p className="text-[11px] text-mut mt-1">
-                  Only time slots configured by the Doctor or Hospital are
-                  available.
-                </p>
-              </div>
+            <div>
+              <label
+                htmlFor="booking-date"
+                className="block text-sm font-medium text-ink-2 mb-1"
+              >
+                Preferred Consultation Date
+              </label>
+              <input
+                id="booking-date"
+                type="date"
+                required
+                value={bookingDate}
+                onChange={(e) => setBookingDate(e.target.value)}
+                className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base font-mono text-ink"
+              />
             </div>
 
             <div>
