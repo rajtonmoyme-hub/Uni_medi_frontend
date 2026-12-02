@@ -923,8 +923,7 @@ export const PatientPortal: React.FC = () => {
     if (!bookingDoctor) return null;
     if (!bookingWorkspaceId || bookingWorkspaceId === "INDEPENDENT_CHAMBER") {
       const scheduleText =
-        bookingDoctor.independentSchedule ||
-        "Sat, Mon, Wed: 5:00 PM - 9:00 PM";
+        bookingDoctor.independentSchedule || "Sat, Mon, Wed: 5:00 PM - 9:00 PM";
       const sessionWindow =
         bookingDoctor.independentSessionWindow || scheduleText;
       return {
@@ -2073,79 +2072,82 @@ export const PatientPortal: React.FC = () => {
             unifiedFamilyRows.some(
               (r) => r.roleKind === "DEPENDENT" && r.status === "ACTIVE",
             ) && (
-            <section className="space-y-2.5">
-              <h2 className="text-sm font-semibold text-ink-2">
-                Quick Proxy Account Switcher
-              </h2>
-              <div className="family-card-grid">
-                {unifiedFamilyRows
-                  .filter(
-                    (r) => r.roleKind === "DEPENDENT" && r.status === "ACTIVE",
-                  )
-                  .map((dep) => {
-                    const isCurrentlyManaging =
-                      actingPatientId === dep.personId;
-                    return (
-                      <article
-                        key={dep.id}
-                        className={`family-card ${
-                          isCurrentlyManaging
-                            ? "!border-brand-700 !bg-brand-50/50"
-                            : ""
-                        }`}
-                      >
-                        <header className="flex items-start justify-between gap-2">
-                          <div>
-                            <h3 className="text-sm font-semibold text-ink">
-                              {dep.name}
-                            </h3>
-                            <div className="font-mono text-xs text-mut">
-                              {dep.uniqueId}
+              <section className="space-y-2.5">
+                <h2 className="text-sm font-semibold text-ink-2">
+                  Quick Proxy Account Switcher
+                </h2>
+                <div className="family-card-grid">
+                  {unifiedFamilyRows
+                    .filter(
+                      (r) =>
+                        r.roleKind === "DEPENDENT" && r.status === "ACTIVE",
+                    )
+                    .map((dep) => {
+                      const isCurrentlyManaging =
+                        actingPatientId === dep.personId;
+                      return (
+                        <article
+                          key={dep.id}
+                          className={`family-card ${
+                            isCurrentlyManaging
+                              ? "!border-brand-700 !bg-brand-50/50"
+                              : ""
+                          }`}
+                        >
+                          <header className="flex items-start justify-between gap-2">
+                            <div>
+                              <h3 className="text-sm font-semibold text-ink">
+                                {dep.name}
+                              </h3>
+                              <div className="font-mono text-xs text-mut">
+                                {dep.uniqueId}
+                              </div>
+                            </div>
+                            <StatusBadge label={dep.accountType} tone="brand" />
+                          </header>
+                          <div className="text-xs text-mut space-y-1">
+                            <div>
+                              Relation:{" "}
+                              <strong className="text-ink-2">
+                                {dep.relationshipLabel}
+                              </strong>
+                              {dep.bloodGroup
+                                ? ` · Blood ${dep.bloodGroup}`
+                                : ""}
+                            </div>
+                            <div className="font-mono">
+                              {dep.vaultCount ?? 0} Vault Record(s) ·{" "}
+                              {dep.appointmentCount ?? 0} Appointment(s)
                             </div>
                           </div>
-                          <StatusBadge label={dep.accountType} tone="brand" />
-                        </header>
-                        <div className="text-xs text-mut space-y-1">
-                          <div>
-                            Relation:{" "}
-                            <strong className="text-ink-2">
-                              {dep.relationshipLabel}
-                            </strong>
-                            {dep.bloodGroup ? ` · Blood ${dep.bloodGroup}` : ""}
-                          </div>
-                          <div className="font-mono">
-                            {dep.vaultCount ?? 0} Vault Record(s) ·{" "}
-                            {dep.appointmentCount ?? 0} Appointment(s)
-                          </div>
-                        </div>
-                        <footer className="pt-2 border-t border-line flex justify-end">
-                          {isCurrentlyManaging ? (
-                            <button
-                              type="button"
-                              onClick={() => setActingPatientId(null)}
-                              className="btn-secondary !px-2.5 !py-1 text-xs"
-                            >
-                              Switch Back to Myself
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setActingPatientId(dep.personId);
-                                setActiveSection("overview");
-                              }}
-                              className="btn-primary !px-2.5 !py-1 text-xs"
-                            >
-                              Switch to Account
-                            </button>
-                          )}
-                        </footer>
-                      </article>
-                    );
-                  })}
-              </div>
-            </section>
-          )}
+                          <footer className="pt-2 border-t border-line flex justify-end">
+                            {isCurrentlyManaging ? (
+                              <button
+                                type="button"
+                                onClick={() => setActingPatientId(null)}
+                                className="btn-secondary !px-2.5 !py-1 text-xs"
+                              >
+                                Switch Back to Myself
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setActingPatientId(dep.personId);
+                                  setActiveSection("overview");
+                                }}
+                                className="btn-primary !px-2.5 !py-1 text-xs"
+                              >
+                                Switch to Account
+                              </button>
+                            )}
+                          </footer>
+                        </article>
+                      );
+                    })}
+                </div>
+              </section>
+            )}
 
           <DataList
             title={`Family Members (${unifiedFamilyRows.length})`}

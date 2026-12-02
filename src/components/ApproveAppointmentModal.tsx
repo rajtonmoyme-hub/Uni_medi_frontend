@@ -1,5 +1,5 @@
-import React from 'react';
-import { ModalDialog } from './ModalDialog';
+import React from "react";
+import { ModalDialog } from "./ModalDialog";
 
 export interface ApproveAppointmentModalProps {
   appointment: any | null;
@@ -43,10 +43,10 @@ export const ApproveAppointmentModal: React.FC<
     appointment.chamberArrivalIntervals.length > 0
       ? appointment.chamberArrivalIntervals
       : [
-          '3:00 PM - 4:00 PM',
-          '4:00 PM - 5:00 PM',
-          '5:00 PM - 6:00 PM',
-          '6:00 PM - 7:00 PM',
+          "3:00 PM - 4:00 PM",
+          "4:00 PM - 5:00 PM",
+          "5:00 PM - 6:00 PM",
+          "6:00 PM - 7:00 PM",
         ];
 
   return (
@@ -54,9 +54,9 @@ export const ApproveAppointmentModal: React.FC<
       open={Boolean(appointment)}
       onClose={onClose}
       title={
-        appointment?.status === 'APPROVED'
-          ? 'Update Assigned Arrival Time & Serial'
-          : 'Approve Appointment & Assign Serial'
+        appointment?.status === "APPROVED"
+          ? "Update Assigned Arrival Time & Serial"
+          : "Approve Appointment & Assign Serial"
       }
       subtitle={
         appointment
@@ -74,30 +74,30 @@ export const ApproveAppointmentModal: React.FC<
               </span>
             </div>
             <div className="text-mut">
-              Schedule:{' '}
+              Schedule:{" "}
               <span className="text-ink-2">
-                {appointment.chamberScheduleLabel || 'Configured Hours'}
+                {appointment.chamberScheduleLabel || "Configured Hours"}
                 {appointment.chamberRoomNumber
                   ? ` · ${appointment.chamberRoomNumber}`
-                  : ''}
+                  : ""}
               </span>
             </div>
             {appointment.reason && (
               <div className="text-mut">
-                Patient Reason:{' '}
+                Patient Reason:{" "}
                 <span className="text-ink-2">{appointment.reason}</span>
               </div>
             )}
             <div className="text-mut pt-1 border-t border-line">
-              Assigned serials on{' '}
+              Assigned serials on{" "}
               <span className="font-mono text-ink-2">
                 {date || appointment.appointmentDate}
               </span>
-              :{' '}
+              :{" "}
               <span className="font-mono text-ink">
                 {usedSerials.length > 0
-                  ? usedSerials.map((s) => `#${s}`).join(', ')
-                  : 'None yet'}
+                  ? usedSerials.map((s) => `#${s}`).join(", ")
+                  : "None yet"}
               </span>
             </div>
           </div>
@@ -161,7 +161,7 @@ export const ApproveAppointmentModal: React.FC<
               ))}
               <option value="__CUSTOM__">Custom arrival interval...</option>
             </select>
-            {timeWindow === '__CUSTOM__' && (
+            {timeWindow === "__CUSTOM__" && (
               <input
                 type="text"
                 required
@@ -195,21 +195,13 @@ export const ApproveAppointmentModal: React.FC<
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="btn-secondary"
-            >
+            <button type="button" onClick={onClose} className="btn-secondary">
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="btn-primary"
-            >
+            <button type="submit" disabled={submitting} className="btn-primary">
               {submitting
-                ? 'Confirming...'
-                : `Confirm Serial #${serial || '?'} & Notify Patient`}
+                ? "Confirming..."
+                : `Confirm Serial #${serial || "?"} & Notify Patient`}
             </button>
           </div>
         </form>

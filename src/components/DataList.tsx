@@ -76,13 +76,13 @@ export function DataList<T>({
     selectable &&
     visibleRows.length > 0 &&
     visibleRows.every((row, idx) =>
-      selectedIds.includes(getRowId(row, startIndex + idx))
+      selectedIds.includes(getRowId(row, startIndex + idx)),
     );
 
   return (
     <section
       className={`bg-paper border border-line rounded-md overflow-hidden ${
-        deferredBelowFold ? 'deferred-section' : ''
+        deferredBelowFold ? "deferred-section" : ""
       }`}
     >
       {(title || resolvedSubtitle || headerActions) && (
@@ -157,7 +157,7 @@ export function DataList<T>({
                       onClick={onRowClick ? () => onRowClick(row) : undefined}
                       className={`transition-colors hover:bg-paper-2 ${
                         onRowClick ? "cursor-pointer" : ""
-                      } ${isSelected ? 'bg-brand-50/40' : ''}`}
+                      } ${isSelected ? "bg-brand-50/40" : ""}`}
                     >
                       {selectable && (
                         <td

@@ -1,6 +1,6 @@
-import React from 'react';
-import { LogOut } from 'lucide-react';
-import type { NavItem } from './navigationConfig';
+import { LogOut } from "lucide-react";
+import React from "react";
+import type { NavItem } from "./navigationConfig";
 
 export interface SidebarProps {
   navItems: NavItem[];
@@ -25,7 +25,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <aside
       aria-label="Section navigation"
       className={`${
-        collapsed ? 'w-16' : 'w-60'
+        collapsed ? "w-16" : "w-60"
       } shrink-0 sticky top-14 self-start h-[calc(100vh-3.5rem)] h-[calc(100dvh-3.5rem)] bg-paper border-r border-line flex flex-col justify-between z-30`}
     >
       <nav
@@ -42,33 +42,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onClick={() => onSelectSection(item.id)}
               title={collapsed ? item.label : undefined}
               aria-label={collapsed ? item.label : undefined}
-              aria-current={isActive ? 'page' : undefined}
+              aria-current={isActive ? "page" : undefined}
               className={`w-full flex items-center ${
                 collapsed
-                  ? 'justify-center px-2 py-2.5'
-                  : 'justify-between px-3 py-2'
+                  ? "justify-center px-2 py-2.5"
+                  : "justify-between px-3 py-2"
               } rounded-md text-base transition-colors duration-150 ${
                 isActive
-                  ? 'bg-brand-700 text-white font-semibold shadow-sm ring-1 ring-brand-900/15'
-                  : 'text-ink-2 font-medium hover:bg-paper-2 hover:text-ink'
+                  ? "bg-brand-700 text-white font-semibold shadow-sm ring-1 ring-brand-900/15"
+                  : "text-ink-2 font-medium hover:bg-paper-2 hover:text-ink"
               }`}
             >
               <span className="flex items-center gap-2.5 min-w-0">
                 <Icon
                   className={`w-4 h-4 shrink-0 ${
-                    isActive ? 'text-white' : 'text-mut'
+                    isActive ? "text-white" : "text-mut"
                   }`}
                 />
                 {!collapsed && <span className="truncate">{item.label}</span>}
               </span>
               {!collapsed &&
-                typeof item.badge === 'number' &&
+                typeof item.badge === "number" &&
                 item.badge > 0 && (
                   <span
                     className={`rounded-full px-1.5 py-0.5 text-xs font-mono font-semibold ${
                       isActive
-                        ? 'bg-white text-brand-800'
-                        : 'bg-accent-50 text-accent-600 border border-accent-100'
+                        ? "bg-white text-brand-800"
+                        : "bg-accent-50 text-accent-600 border border-accent-100"
                     }`}
                   >
                     {item.badge}
@@ -94,10 +94,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button
           type="button"
           onClick={onLogout}
-          title={collapsed ? 'Log Out' : undefined}
+          title={collapsed ? "Log Out" : undefined}
           aria-label="Log Out"
           className={`btn-danger w-full justify-center ${
-            collapsed ? '!p-2' : '!py-2'
+            collapsed ? "!p-2" : "!py-2"
           }`}
         >
           <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />

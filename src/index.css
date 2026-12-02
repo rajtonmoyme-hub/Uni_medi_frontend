@@ -3,8 +3,10 @@
 @tailwind utilities;
 
 :root {
-  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-body:
+    "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:
+    "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Institutional Healthcare Color Tokens (cbecea.com/en) */
   --color-brand-50: #eef6f1;
@@ -242,8 +244,11 @@ button:focus-visible {
   font-weight: 600;
   line-height: 1.4;
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease,
-    color 140ms ease, opacity 140ms ease;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    opacity 140ms ease;
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -270,8 +275,11 @@ button:focus-visible {
   font-weight: 500;
   line-height: 1.4;
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease,
-    color 140ms ease, opacity 140ms ease;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    opacity 140ms ease;
 }
 
 .btn-secondary:hover:not(:disabled) {
@@ -297,8 +305,11 @@ button:focus-visible {
   font-weight: 600;
   line-height: 1.4;
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease,
-    color 140ms ease, opacity 140ms ease;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    opacity 140ms ease;
 }
 
 .btn-danger:hover:not(:disabled) {
@@ -340,8 +351,11 @@ button:focus-visible {
   [popover].app-toast {
     opacity: 0;
     translate: 0 -0.5rem;
-    transition: opacity 0.18s ease-out, translate 0.18s ease-out,
-      display 0.18s, overlay 0.18s;
+    transition:
+      opacity 0.18s ease-out,
+      translate 0.18s ease-out,
+      display 0.18s,
+      overlay 0.18s;
     transition-behavior: allow-discrete;
   }
 
@@ -442,7 +456,7 @@ button:focus-visible {
   background-color: var(--color-accent-50);
 }
 
-:is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) + .error-msg {
+:is(input, select, textarea):is(:user-invalid, .user-invalid-fallback)
+  + .error-msg {
   display: block;
 }
-
