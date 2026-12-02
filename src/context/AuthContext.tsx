@@ -7,7 +7,12 @@ import React, {
   useMemo,
   useRef,
 } from 'react';
-import { apiRequest } from '../services/api';
+import {
+  apiRequest,
+  clearAuthTokens,
+  SESSION_EXPIRED_EVENT,
+  setAuthTokens,
+} from '../services/api';
 
 export type ActivePersona =
   | 'PATIENT'
@@ -71,7 +76,8 @@ interface AuthContextValue {
   loginWithToken: (
     token: string,
     userPayload: UserContextPayload,
-    preferredPersona?: ActivePersona
+    preferredPersona?: ActivePersona,
+    refreshToken?: string
   ) => void;
   refreshUserContext: () => Promise<void>;
   logout: () => void;
@@ -516,10 +522,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     (
       newToken: string,
       userPayload: UserContextPayload,
-      preferredPersona?: ActivePersona
+      preferredPersona?: ActivePersona,
+      refreshToken?: string
     ) => {
       historyInitializedRef.current = false;
-      localStorage.setItem('ump_auth_token', newToken);
+      setAuthTokens(newToken, refreshToken);
       localStorage.removeItem('ump_acting_patient_id');
       setActingPatientIdState(null);
       setWorkspaceRolePerspective('COMBINED');
@@ -532,7 +539,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const logout = useCallback(() => {
     historyInitializedRef.current = false;
-    localStorage.removeItem('ump_auth_token');
+    clearAuthTokens();
     localStorage.removeItem('ump_active_persona');
     localStorage.removeItem('ump_active_workspace_id');
     localStorage.removeItem('ump_acting_patient_id');
@@ -553,6 +560,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       document.title = 'Sign In — Unified Health Platform';
     }
   }, [setActiveSection]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleSessionExpired = () => {
+      logout();
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+    return () => {
+      window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+    };
+  }, [logout]);
 
   const contextValue = useMemo<AuthContextValue>(
     () => ({

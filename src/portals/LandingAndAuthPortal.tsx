@@ -132,7 +132,12 @@ export const LandingAndAuthPortal: React.FC = () => {
           password: loginPassword,
         },
       });
-      loginWithToken(res.token, res.user, preferredPersona);
+      loginWithToken(
+        res.accessToken || res.token,
+        res.user,
+        preferredPersona,
+        res.refreshToken
+      );
     } catch (err: any) {
       if (err.data?.requiresOtp) {
         setOtpIdentifier(err.data.email || loginIdentifier);
@@ -163,7 +168,12 @@ export const LandingAndAuthPortal: React.FC = () => {
         method: 'POST',
         body: { identifier, password },
       });
-      loginWithToken(res.token, res.user, persona);
+      loginWithToken(
+        res.accessToken || res.token,
+        res.user,
+        persona,
+        res.refreshToken
+      );
     } catch (err: any) {
       setError(err.message || 'Demo sign-in failed.');
     } finally {
@@ -225,7 +235,12 @@ export const LandingAndAuthPortal: React.FC = () => {
           otpCode,
         },
       });
-      loginWithToken(res.token, res.user, 'PATIENT');
+      loginWithToken(
+        res.accessToken || res.token,
+        res.user,
+        'PATIENT',
+        res.refreshToken
+      );
     } catch (err: any) {
       setError(err.message || 'OTP verification failed.');
     } finally {
@@ -274,7 +289,12 @@ export const LandingAndAuthPortal: React.FC = () => {
           defaultConsultationFee: Number(docFee) || 1000,
         },
       });
-      loginWithToken(res.token, res.user, 'DOCTOR');
+      loginWithToken(
+        res.accessToken || res.token,
+        res.user,
+        'DOCTOR',
+        res.refreshToken
+      );
     } catch (err: any) {
       setError(err.message || 'Doctor registration failed.');
     } finally {
@@ -305,7 +325,12 @@ export const LandingAndAuthPortal: React.FC = () => {
           ownerPassword,
         },
       });
-      loginWithToken(res.token, res.user, 'WORKSPACE');
+      loginWithToken(
+        res.accessToken || res.token,
+        res.user,
+        'WORKSPACE',
+        res.refreshToken
+      );
     } catch (err: any) {
       setError(err.message || 'Hospital registration failed.');
     } finally {
