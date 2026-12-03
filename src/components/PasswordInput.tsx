@@ -36,7 +36,7 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
   const [visible, setVisible] = useState(false);
 
   return (
-    <div className={className}>
+    <div className={`flex flex-col min-w-0 ${className}`}>
       <label
         htmlFor={inputId}
         className="block text-sm font-medium text-ink-2 mb-1"
@@ -48,7 +48,7 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
           {hint}
         </span>
       )}
-      <div className="flex gap-1.5">
+      <div className="flex items-stretch gap-1.5 mt-auto">
         <input
           id={inputId}
           name={name}
@@ -63,14 +63,14 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="flex-1 rounded-md border border-line bg-paper px-3 py-2 text-base text-ink"
+          className="flex-1 min-w-0 w-full rounded-md border border-line bg-paper px-3 py-2 text-base text-ink"
         />
         <button
           type="button"
           aria-pressed={visible}
           aria-label={visible ? 'Hide password' : 'Show password'}
           onClick={() => setVisible((prev) => !prev)}
-          className="btn-secondary !px-2.5"
+          className="btn-secondary shrink-0 !px-2.5"
         >
           {visible ? (
             <EyeOff className="w-4 h-4 text-mut" aria-hidden="true" />

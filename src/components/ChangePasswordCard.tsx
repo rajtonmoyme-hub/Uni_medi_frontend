@@ -78,12 +78,13 @@ export const ChangePasswordCard: React.FC<ChangePasswordCardProps> = ({
       title="Change Password"
       subtitle="Update your account password. Changes apply across your Patient, Doctor, and Workspace sessions."
       maxWidth={maxWidth}
+      bodyClassName="p-6"
       className={className}
     >
       {disabledNotice ? (
         <AlertBanner tone="info">{disabledNotice}</AlertBanner>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
           {localError && (
             <AlertBanner
               tone="danger"
@@ -119,10 +120,11 @@ export const ChangePasswordCard: React.FC<ChangePasswordCardProps> = ({
             </AlertBanner>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
             <PasswordInput
               name="currentPassword"
               label="Current Password"
+              hint="Required to verify your identity"
               autoComplete="current-password"
               enterKeyHint="next"
               placeholder="Enter current password"
@@ -131,11 +133,12 @@ export const ChangePasswordCard: React.FC<ChangePasswordCardProps> = ({
                 setCurrentPassword(val);
                 if (localError) setLocalError(null);
               }}
+              className="h-full"
             />
             <PasswordInput
               name="newPassword"
               label="New Password"
-              hint="At least 6 characters — use the eye icon to verify typing"
+              hint="Minimum 6 characters"
               autoComplete="new-password"
               enterKeyHint="done"
               minLength={6}
@@ -145,10 +148,11 @@ export const ChangePasswordCard: React.FC<ChangePasswordCardProps> = ({
                 setNewPassword(val);
                 if (localError) setLocalError(null);
               }}
+              className="h-full"
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-line">
             <p className="text-xs text-mut">
               For security, we verify your current password before updating credentials.
             </p>
