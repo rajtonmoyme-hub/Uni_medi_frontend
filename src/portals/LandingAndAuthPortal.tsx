@@ -1,162 +1,162 @@
-import React, { useState, useEffect, useRef } from 'react';
 import {
-  Stethoscope,
-  Building2,
-  ShieldCheck,
-  ChevronRight,
-  ArrowLeft,
-  CheckCircle2,
   AlertCircle,
-} from 'lucide-react';
-import { apiRequest } from '../services/api';
-import { useAuth, ActivePersona } from '../context/AuthContext';
-import { AlertBanner, PasswordInput } from '../components';
+  ArrowLeft,
+  Building2,
+  CheckCircle2,
+  ChevronRight,
+  ShieldCheck,
+  Stethoscope,
+} from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { AlertBanner, PasswordInput } from "../components";
+import { ActivePersona, useAuth } from "../context/AuthContext";
+import { apiRequest } from "../services/api";
 
 type PortalView =
-  | 'PATIENT_LOGIN'
-  | 'PATIENT_REGISTER'
-  | 'PATIENT_OTP'
-  | 'FORGOT_PASSWORD'
-  | 'NOT_A_PATIENT_HUB'
-  | 'DOCTOR_LOGIN'
-  | 'DOCTOR_REGISTER'
-  | 'WORKSPACE_LOGIN'
-  | 'WORKSPACE_REGISTER'
-  | 'DGHS_LOGIN';
+  | "PATIENT_LOGIN"
+  | "PATIENT_REGISTER"
+  | "PATIENT_OTP"
+  | "FORGOT_PASSWORD"
+  | "NOT_A_PATIENT_HUB"
+  | "DOCTOR_LOGIN"
+  | "DOCTOR_REGISTER"
+  | "WORKSPACE_LOGIN"
+  | "WORKSPACE_REGISTER"
+  | "DGHS_LOGIN";
 
 export const LandingAndAuthPortal: React.FC = () => {
   const { loginWithToken } = useAuth();
-  const [view, setView] = useState<PortalView>('PATIENT_LOGIN');
-  const [error, setError] = useState<string>('');
-  const [successMsg, setSuccessMsg] = useState<string>('');
+  const [view, setView] = useState<PortalView>("PATIENT_LOGIN");
+  const [error, setError] = useState<string>("");
+  const [successMsg, setSuccessMsg] = useState<string>("");
   const [submitting, setSubmitting] = useState<boolean>(false);
 
   useEffect(() => {
     if (!error && !successMsg) return;
     const timer = setTimeout(() => {
-      setError('');
-      setSuccessMsg('');
+      setError("");
+      setSuccessMsg("");
     }, 4500);
     return () => clearTimeout(timer);
   }, [error, successMsg]);
 
   // Login Form State
-  const [loginIdentifier, setLoginIdentifier] = useState<string>('');
-  const [loginPassword, setLoginPassword] = useState<string>('');
+  const [loginIdentifier, setLoginIdentifier] = useState<string>("");
+  const [loginPassword, setLoginPassword] = useState<string>("");
 
   // Patient Registration State
-  const [patName, setPatName] = useState<string>('');
-  const [patEmail, setPatEmail] = useState<string>('');
-  const [patPhone, setPatPhone] = useState<string>('');
-  const [patPassword, setPatPassword] = useState<string>('');
+  const [patName, setPatName] = useState<string>("");
+  const [patEmail, setPatEmail] = useState<string>("");
+  const [patPhone, setPatPhone] = useState<string>("");
+  const [patPassword, setPatPassword] = useState<string>("");
   const [patAccountType, setPatAccountType] = useState<
-    'NORMAL' | 'CHILD' | 'OLD'
-  >('NORMAL');
-  const [patMaintainerId, setPatMaintainerId] = useState<string>('');
-  const [patRelationshipLabel, setPatRelationshipLabel] = useState<string>('');
+    "NORMAL" | "CHILD" | "OLD"
+  >("NORMAL");
+  const [patMaintainerId, setPatMaintainerId] = useState<string>("");
+  const [patRelationshipLabel, setPatRelationshipLabel] = useState<string>("");
   const [maintainerCheckStatus, setMaintainerCheckStatus] = useState<
-    'idle' | 'checking' | 'valid' | 'invalid'
-  >('idle');
+    "idle" | "checking" | "valid" | "invalid"
+  >("idle");
   const [maintainerVerifiedInfo, setMaintainerVerifiedInfo] = useState<{
     uniqueId: string;
     name: string;
     maskedEmail: string;
   } | null>(null);
-  const [maintainerError, setMaintainerError] = useState<string>('');
+  const [maintainerError, setMaintainerError] = useState<string>("");
 
   // OTP Verification State
-  const [otpIdentifier, setOtpIdentifier] = useState<string>('');
-  const [otpUniqueId, setOtpUniqueId] = useState<string>('');
-  const [otpTargetEmailMasked, setOtpTargetEmailMasked] = useState<string>('');
+  const [otpIdentifier, setOtpIdentifier] = useState<string>("");
+  const [otpUniqueId, setOtpUniqueId] = useState<string>("");
+  const [otpTargetEmailMasked, setOtpTargetEmailMasked] = useState<string>("");
   const [otpSentToMaintainer, setOtpSentToMaintainer] =
     useState<boolean>(false);
   const [otpMaintainerSummary, setOtpMaintainerSummary] = useState<{
     name?: string;
     uniqueId?: string;
   } | null>(null);
-  const [otpCode, setOtpCode] = useState<string>('');
+  const [otpCode, setOtpCode] = useState<string>("");
   const [resendingOtp, setResendingOtp] = useState<boolean>(false);
 
   // Forgot / Reset Password State
-  const [forgotStep, setForgotStep] = useState<'REQUEST' | 'VERIFY'>('REQUEST');
+  const [forgotStep, setForgotStep] = useState<"REQUEST" | "VERIFY">("REQUEST");
   const [forgotReturnView, setForgotReturnView] =
-    useState<PortalView>('PATIENT_LOGIN');
-  const [resetIdentifier, setResetIdentifier] = useState<string>('');
-  const [resetMaskedEmail, setResetMaskedEmail] = useState<string>('');
-  const [resetCode, setResetCode] = useState<string>('');
-  const [resetNewPassword, setResetNewPassword] = useState<string>('');
+    useState<PortalView>("PATIENT_LOGIN");
+  const [resetIdentifier, setResetIdentifier] = useState<string>("");
+  const [resetMaskedEmail, setResetMaskedEmail] = useState<string>("");
+  const [resetCode, setResetCode] = useState<string>("");
+  const [resetNewPassword, setResetNewPassword] = useState<string>("");
   const [resendingReset, setResendingReset] = useState<boolean>(false);
   const forgotHeadingRef = useRef<HTMLHeadingElement | null>(null);
 
   // Doctor Registration State
-  const [docName, setDocName] = useState<string>('');
-  const [docEmail, setDocEmail] = useState<string>('');
-  const [docPhone, setDocPhone] = useState<string>('');
-  const [docPassword, setDocPassword] = useState<string>('');
-  const [docLicense, setDocLicense] = useState<string>('');
-  const [docNid, setDocNid] = useState<string>('');
-  const [docSpecialty, setDocSpecialty] = useState<string>('Cardiology');
-  const [docDegrees, setDocDegrees] = useState<string>('MBBS, FCPS');
-  const [docArea, setDocArea] = useState<string>('Dhanmondi, Dhaka');
-  const [docFee, setDocFee] = useState<string>('1200');
+  const [docName, setDocName] = useState<string>("");
+  const [docEmail, setDocEmail] = useState<string>("");
+  const [docPhone, setDocPhone] = useState<string>("");
+  const [docPassword, setDocPassword] = useState<string>("");
+  const [docLicense, setDocLicense] = useState<string>("");
+  const [docNid, setDocNid] = useState<string>("");
+  const [docSpecialty, setDocSpecialty] = useState<string>("Cardiology");
+  const [docDegrees, setDocDegrees] = useState<string>("MBBS, FCPS");
+  const [docArea, setDocArea] = useState<string>("Dhanmondi, Dhaka");
+  const [docFee, setDocFee] = useState<string>("1200");
 
   // Hospital / Workspace Registration State
-  const [wsName, setWsName] = useState<string>('');
-  const [wsType, setWsType] = useState<string>('HOSPITAL');
-  const [wsLicense, setWsLicense] = useState<string>('');
-  const [wsAddress, setWsAddress] = useState<string>('');
-  const [wsArea, setWsArea] = useState<string>('Dhaka');
-  const [ownerName, setOwnerName] = useState<string>('');
-  const [ownerEmail, setOwnerEmail] = useState<string>('');
-  const [ownerPhone, setOwnerPhone] = useState<string>('');
-  const [ownerNid, setOwnerNid] = useState<string>('');
-  const [ownerPassword, setOwnerPassword] = useState<string>('');
+  const [wsName, setWsName] = useState<string>("");
+  const [wsType, setWsType] = useState<string>("HOSPITAL");
+  const [wsLicense, setWsLicense] = useState<string>("");
+  const [wsAddress, setWsAddress] = useState<string>("");
+  const [wsArea, setWsArea] = useState<string>("Dhaka");
+  const [ownerName, setOwnerName] = useState<string>("");
+  const [ownerEmail, setOwnerEmail] = useState<string>("");
+  const [ownerPhone, setOwnerPhone] = useState<string>("");
+  const [ownerNid, setOwnerNid] = useState<string>("");
+  const [ownerPassword, setOwnerPassword] = useState<string>("");
 
   const switchView = (nextView: PortalView, pushHistory = true) => {
-    setError('');
-    setSuccessMsg('');
+    setError("");
+    setSuccessMsg("");
     setView(nextView);
-    if (pushHistory && typeof window !== 'undefined') {
+    if (pushHistory && typeof window !== "undefined") {
       window.history.pushState(
         { umpAuthView: nextView },
-        '',
-        `#/auth/${nextView.toLowerCase()}`
+        "",
+        `#/auth/${nextView.toLowerCase()}`,
       );
     }
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   };
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
     window.history.replaceState(
-      { umpAuthView: 'PATIENT_LOGIN' },
-      '',
-      '#/auth/patient_login'
+      { umpAuthView: "PATIENT_LOGIN" },
+      "",
+      "#/auth/patient_login",
     );
     const handlePopState = (event: PopStateEvent) => {
       const nextView = event.state?.umpAuthView as PortalView | undefined;
       if (nextView) {
-        setError('');
-        setSuccessMsg('');
+        setError("");
+        setSuccessMsg("");
         setView(nextView);
-        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
       }
     };
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
   const handleLoginSubmit = async (
     e: React.FormEvent,
-    preferredPersona: ActivePersona
+    preferredPersona: ActivePersona,
   ) => {
     e.preventDefault();
-    setError('');
-    setSuccessMsg('');
+    setError("");
+    setSuccessMsg("");
     setSubmitting(true);
     try {
-      const res = await apiRequest('/auth/login', {
-        method: 'POST',
+      const res = await apiRequest("/auth/login", {
+        method: "POST",
         body: {
           identifier: loginIdentifier,
           password: loginPassword,
@@ -166,27 +166,27 @@ export const LandingAndAuthPortal: React.FC = () => {
         res.accessToken || res.token,
         res.user,
         preferredPersona,
-        res.refreshToken
+        res.refreshToken,
       );
     } catch (err: any) {
       if (err.data?.requiresOtp) {
         setOtpIdentifier(
-          err.data.uniqueId || err.data.email || loginIdentifier
+          err.data.uniqueId || err.data.email || loginIdentifier,
         );
-        setOtpUniqueId(err.data.uniqueId || '');
+        setOtpUniqueId(err.data.uniqueId || "");
         setOtpTargetEmailMasked(
-          err.data.otpTargetEmailMasked || err.data.email || ''
+          err.data.otpTargetEmailMasked || err.data.email || "",
         );
         setOtpSentToMaintainer(Boolean(err.data.sentToMaintainerEmail));
         setOtpMaintainerSummary(err.data.maintainerSummary || null);
-        setOtpCode('');
-        setView('PATIENT_OTP');
+        setOtpCode("");
+        setView("PATIENT_OTP");
         setError(
           err.message ||
-            'Please verify your account using the 6-digit code sent to your email.'
+            "Please verify your account using the 6-digit code sent to your email.",
         );
       } else {
-        setError(err.message || 'Authentication failed.');
+        setError(err.message || "Authentication failed.");
       }
     } finally {
       setSubmitting(false);
@@ -196,24 +196,24 @@ export const LandingAndAuthPortal: React.FC = () => {
   const handleQuickDemoLogin = async (
     identifier: string,
     password: string,
-    persona: ActivePersona
+    persona: ActivePersona,
   ) => {
-    setError('');
-    setSuccessMsg('');
+    setError("");
+    setSuccessMsg("");
     setSubmitting(true);
     try {
-      const res = await apiRequest('/auth/login', {
-        method: 'POST',
+      const res = await apiRequest("/auth/login", {
+        method: "POST",
         body: { identifier, password },
       });
       loginWithToken(
         res.accessToken || res.token,
         res.user,
         persona,
-        res.refreshToken
+        res.refreshToken,
       );
     } catch (err: any) {
-      setError(err.message || 'Demo sign-in failed.');
+      setError(err.message || "Demo sign-in failed.");
     } finally {
       setSubmitting(false);
     }
@@ -221,40 +221,40 @@ export const LandingAndAuthPortal: React.FC = () => {
 
   const validateMaintainerNow = async (
     rawIdentifier: string,
-    accountTypeOverride?: 'NORMAL' | 'CHILD' | 'OLD'
+    accountTypeOverride?: "NORMAL" | "CHILD" | "OLD",
   ): Promise<{ valid: boolean; error?: string }> => {
     const activeType = accountTypeOverride ?? patAccountType;
     const clean = rawIdentifier.trim();
     if (!clean) {
       setMaintainerVerifiedInfo(null);
-      if (activeType === 'CHILD') {
+      if (activeType === "CHILD") {
         const msg =
-          'A registered Standard adult Family Maintainer (Patient ID, email, or phone) is required for Child accounts.';
-        setMaintainerCheckStatus('invalid');
+          "A registered Standard adult Family Maintainer (Patient ID, email, or phone) is required for Child accounts.";
+        setMaintainerCheckStatus("invalid");
         setMaintainerError(msg);
         return { valid: false, error: msg };
       }
-      setMaintainerCheckStatus('idle');
-      setMaintainerError('');
+      setMaintainerCheckStatus("idle");
+      setMaintainerError("");
       return { valid: true };
     }
 
-    setMaintainerCheckStatus('checking');
-    setMaintainerError('');
+    setMaintainerCheckStatus("checking");
+    setMaintainerError("");
     try {
-      const res = await apiRequest('/auth/patient/validate-maintainer', {
-        method: 'POST',
+      const res = await apiRequest("/auth/patient/validate-maintainer", {
+        method: "POST",
         body: { identifier: clean },
       });
-      setMaintainerCheckStatus('valid');
+      setMaintainerCheckStatus("valid");
       setMaintainerVerifiedInfo(res.maintainer || null);
-      setMaintainerError('');
+      setMaintainerError("");
       return { valid: true };
     } catch (err: any) {
       const msg =
         err.message ||
-        'No registered Patient account found matching that Maintainer.';
-      setMaintainerCheckStatus('invalid');
+        "No registered Patient account found matching that Maintainer.";
+      setMaintainerCheckStatus("invalid");
       setMaintainerVerifiedInfo(null);
       setMaintainerError(msg);
       return { valid: false, error: msg };
@@ -263,24 +263,24 @@ export const LandingAndAuthPortal: React.FC = () => {
 
   const handlePatientRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
-    setSuccessMsg('');
+    setError("");
+    setSuccessMsg("");
 
     const cleanEmail = patEmail.trim();
     const cleanPhone = patPhone.trim();
     const cleanMaintainer = patMaintainerId.trim();
 
-    if (patAccountType === 'CHILD' && !cleanMaintainer) {
+    if (patAccountType === "CHILD" && !cleanMaintainer) {
       const msg =
-        'Please assign an existing registered Standard adult Patient as the Family Maintainer for this Child account.';
-      setMaintainerCheckStatus('invalid');
+        "Please assign an existing registered Standard adult Patient as the Family Maintainer for this Child account.";
+      setMaintainerCheckStatus("invalid");
       setMaintainerError(msg);
       setError(msg);
       return;
     }
 
-    if (patAccountType !== 'NORMAL' && cleanMaintainer) {
-      if (maintainerCheckStatus !== 'valid') {
+    if (patAccountType !== "NORMAL" && cleanMaintainer) {
+      if (maintainerCheckStatus !== "valid") {
         const check = await validateMaintainerNow(cleanMaintainer);
         if (!check.valid) {
           if (check.error) setError(check.error);
@@ -290,20 +290,20 @@ export const LandingAndAuthPortal: React.FC = () => {
     }
 
     if (
-      patAccountType === 'OLD' &&
+      patAccountType === "OLD" &&
       !cleanMaintainer &&
       (!cleanEmail || !cleanPhone)
     ) {
       setError(
-        'Please provide both Email and Phone, or assign a verified Standard adult Family Maintainer for this Senior account.'
+        "Please provide both Email and Phone, or assign a verified Standard adult Family Maintainer for this Senior account.",
       );
       return;
     }
 
     setSubmitting(true);
     try {
-      const res = await apiRequest('/auth/patient/register', {
-        method: 'POST',
+      const res = await apiRequest("/auth/patient/register", {
+        method: "POST",
         body: {
           name: patName,
           email: cleanEmail || undefined,
@@ -311,33 +311,33 @@ export const LandingAndAuthPortal: React.FC = () => {
           password: patPassword,
           accountType: patAccountType,
           maintainerIdentifier:
-            patAccountType !== 'NORMAL' && cleanMaintainer
+            patAccountType !== "NORMAL" && cleanMaintainer
               ? cleanMaintainer
               : undefined,
           relationshipLabel:
-            patAccountType !== 'NORMAL' ? patRelationshipLabel : undefined,
+            patAccountType !== "NORMAL" ? patRelationshipLabel : undefined,
         },
       });
-      setOtpIdentifier(res.uniqueId || res.email || '');
-      setOtpUniqueId(res.uniqueId || '');
-      setOtpTargetEmailMasked(res.otpTargetEmailMasked || res.email || '');
+      setOtpIdentifier(res.uniqueId || res.email || "");
+      setOtpUniqueId(res.uniqueId || "");
+      setOtpTargetEmailMasked(res.otpTargetEmailMasked || res.email || "");
       setOtpSentToMaintainer(Boolean(res.sentToMaintainerEmail));
       setOtpMaintainerSummary(res.maintainerSummary || null);
-      setOtpCode('');
+      setOtpCode("");
       if (res.sentViaSmtp === false) {
         setError(
           res.message ||
-            'Account created, but the verification email could not be sent right now. Please click Resend Code.'
+            "Account created, but the verification email could not be sent right now. Please click Resend Code.",
         );
       } else {
         setSuccessMsg(
           res.message ||
-            `Account created (${res.uniqueId}). Enter the 6-digit verification code sent to ${res.otpTargetEmailMasked || res.email}.`
+            `Account created (${res.uniqueId}). Enter the 6-digit verification code sent to ${res.otpTargetEmailMasked || res.email}.`,
         );
       }
-      setView('PATIENT_OTP');
+      setView("PATIENT_OTP");
     } catch (err: any) {
-      setError(err.message || 'Registration failed.');
+      setError(err.message || "Registration failed.");
     } finally {
       setSubmitting(false);
     }
@@ -345,12 +345,12 @@ export const LandingAndAuthPortal: React.FC = () => {
 
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
-    setSuccessMsg('');
+    setError("");
+    setSuccessMsg("");
     setSubmitting(true);
     try {
-      const res = await apiRequest('/auth/patient/verify-otp', {
-        method: 'POST',
+      const res = await apiRequest("/auth/patient/verify-otp", {
+        method: "POST",
         body: {
           identifier: otpIdentifier,
           otpCode,
@@ -359,11 +359,11 @@ export const LandingAndAuthPortal: React.FC = () => {
       loginWithToken(
         res.accessToken || res.token,
         res.user,
-        'PATIENT',
-        res.refreshToken
+        "PATIENT",
+        res.refreshToken,
       );
     } catch (err: any) {
-      setError(err.message || 'OTP verification failed.');
+      setError(err.message || "OTP verification failed.");
     } finally {
       setSubmitting(false);
     }
@@ -371,28 +371,29 @@ export const LandingAndAuthPortal: React.FC = () => {
 
   const handleResendOtp = async () => {
     if (!otpIdentifier) return;
-    setError('');
-    setSuccessMsg('');
+    setError("");
+    setSuccessMsg("");
     setResendingOtp(true);
     try {
-      const res = await apiRequest('/auth/patient/resend-otp', {
-        method: 'POST',
+      const res = await apiRequest("/auth/patient/resend-otp", {
+        method: "POST",
         body: { identifier: otpIdentifier },
       });
       if (res.otpTargetEmailMasked) {
         setOtpTargetEmailMasked(res.otpTargetEmailMasked);
       }
-      if (typeof res.sentToMaintainerEmail === 'boolean') {
+      if (typeof res.sentToMaintainerEmail === "boolean") {
         setOtpSentToMaintainer(res.sentToMaintainerEmail);
       }
       if (res.maintainerSummary) {
         setOtpMaintainerSummary(res.maintainerSummary);
       }
       setSuccessMsg(
-        res.message || `A new verification code has been sent to ${otpTargetEmailMasked || otpIdentifier}.`
+        res.message ||
+          `A new verification code has been sent to ${otpTargetEmailMasked || otpIdentifier}.`,
       );
     } catch (err: any) {
-      setError(err.message || 'Failed to resend verification code.');
+      setError(err.message || "Failed to resend verification code.");
     } finally {
       setResendingOtp(false);
     }
@@ -400,16 +401,16 @@ export const LandingAndAuthPortal: React.FC = () => {
 
   const openForgotPassword = (returnTo: PortalView) => {
     setForgotReturnView(returnTo);
-    setForgotStep('REQUEST');
+    setForgotStep("REQUEST");
     setResetIdentifier(loginIdentifier);
-    setResetMaskedEmail('');
-    setResetCode('');
-    setResetNewPassword('');
-    switchView('FORGOT_PASSWORD');
+    setResetMaskedEmail("");
+    setResetCode("");
+    setResetNewPassword("");
+    switchView("FORGOT_PASSWORD");
   };
 
   useEffect(() => {
-    if (view === 'FORGOT_PASSWORD') {
+    if (view === "FORGOT_PASSWORD") {
       forgotHeadingRef.current?.focus();
     }
   }, [view, forgotStep]);
@@ -418,23 +419,23 @@ export const LandingAndAuthPortal: React.FC = () => {
     e.preventDefault();
     const cleanId = resetIdentifier.trim();
     if (!cleanId) return;
-    setError('');
-    setSuccessMsg('');
+    setError("");
+    setSuccessMsg("");
     setSubmitting(true);
     try {
-      const res = await apiRequest('/auth/forgot-password', {
-        method: 'POST',
+      const res = await apiRequest("/auth/forgot-password", {
+        method: "POST",
         body: { identifier: cleanId },
       });
-      setResetMaskedEmail(res.maskedEmail || '');
-      setResetCode('');
-      setForgotStep('VERIFY');
+      setResetMaskedEmail(res.maskedEmail || "");
+      setResetCode("");
+      setForgotStep("VERIFY");
       setSuccessMsg(
         res.message ||
-          'If an account matches that identifier, a 6-digit password reset code has been sent to its registered email.'
+          "If an account matches that identifier, a 6-digit password reset code has been sent to its registered email.",
       );
     } catch (err: any) {
-      setError(err.message || 'Unable to send password reset code.');
+      setError(err.message || "Unable to send password reset code.");
     } finally {
       setSubmitting(false);
     }
@@ -443,21 +444,21 @@ export const LandingAndAuthPortal: React.FC = () => {
   const handleResendPasswordReset = async () => {
     const cleanId = resetIdentifier.trim();
     if (!cleanId) return;
-    setError('');
-    setSuccessMsg('');
+    setError("");
+    setSuccessMsg("");
     setResendingReset(true);
     try {
-      const res = await apiRequest('/auth/forgot-password', {
-        method: 'POST',
+      const res = await apiRequest("/auth/forgot-password", {
+        method: "POST",
         body: { identifier: cleanId },
       });
       if (res.maskedEmail) setResetMaskedEmail(res.maskedEmail);
       setSuccessMsg(
         res.message ||
-          'A fresh 6-digit password reset code has been sent to your registered email.'
+          "A fresh 6-digit password reset code has been sent to your registered email.",
       );
     } catch (err: any) {
-      setError(err.message || 'Failed to resend password reset code.');
+      setError(err.message || "Failed to resend password reset code.");
     } finally {
       setResendingReset(false);
     }
@@ -465,12 +466,12 @@ export const LandingAndAuthPortal: React.FC = () => {
 
   const handleCompletePasswordReset = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
-    setSuccessMsg('');
+    setError("");
+    setSuccessMsg("");
     setSubmitting(true);
     try {
-      const res = await apiRequest('/auth/reset-password', {
-        method: 'POST',
+      const res = await apiRequest("/auth/reset-password", {
+        method: "POST",
         body: {
           identifier: resetIdentifier.trim(),
           resetCode: resetCode.trim(),
@@ -478,17 +479,17 @@ export const LandingAndAuthPortal: React.FC = () => {
         },
       });
       setLoginIdentifier(resetIdentifier.trim());
-      setLoginPassword('');
-      setResetCode('');
-      setResetNewPassword('');
-      setForgotStep('REQUEST');
+      setLoginPassword("");
+      setResetCode("");
+      setResetNewPassword("");
+      setForgotStep("REQUEST");
       switchView(forgotReturnView);
       setSuccessMsg(
         res.message ||
-          'Your password has been reset successfully. You can now sign in with your new password.'
+          "Your password has been reset successfully. You can now sign in with your new password.",
       );
     } catch (err: any) {
-      setError(err.message || 'Password reset failed. Please check your code.');
+      setError(err.message || "Password reset failed. Please check your code.");
     } finally {
       setSubmitting(false);
     }
@@ -496,12 +497,12 @@ export const LandingAndAuthPortal: React.FC = () => {
 
   const handleDoctorRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
-    setSuccessMsg('');
+    setError("");
+    setSuccessMsg("");
     setSubmitting(true);
     try {
-      const res = await apiRequest('/auth/doctor/register', {
-        method: 'POST',
+      const res = await apiRequest("/auth/doctor/register", {
+        method: "POST",
         body: {
           name: docName,
           email: docEmail,
@@ -518,11 +519,11 @@ export const LandingAndAuthPortal: React.FC = () => {
       loginWithToken(
         res.accessToken || res.token,
         res.user,
-        'DOCTOR',
-        res.refreshToken
+        "DOCTOR",
+        res.refreshToken,
       );
     } catch (err: any) {
-      setError(err.message || 'Doctor registration failed.');
+      setError(err.message || "Doctor registration failed.");
     } finally {
       setSubmitting(false);
     }
@@ -530,12 +531,12 @@ export const LandingAndAuthPortal: React.FC = () => {
 
   const handleWorkspaceRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
-    setSuccessMsg('');
+    setError("");
+    setSuccessMsg("");
     setSubmitting(true);
     try {
-      const res = await apiRequest('/auth/workspace/register', {
-        method: 'POST',
+      const res = await apiRequest("/auth/workspace/register", {
+        method: "POST",
         body: {
           workspaceName: wsName,
           type: wsType,
@@ -554,25 +555,25 @@ export const LandingAndAuthPortal: React.FC = () => {
       loginWithToken(
         res.accessToken || res.token,
         res.user,
-        'WORKSPACE',
-        res.refreshToken
+        "WORKSPACE",
+        res.refreshToken,
       );
     } catch (err: any) {
-      setError(err.message || 'Hospital registration failed.');
+      setError(err.message || "Hospital registration failed.");
     } finally {
       setSubmitting(false);
     }
   };
 
   const isWideForm =
-    view === 'DOCTOR_REGISTER' || view === 'WORKSPACE_REGISTER';
+    view === "DOCTOR_REGISTER" || view === "WORKSPACE_REGISTER";
 
   const renderPasswordField = (
     id: string,
     label: string,
     value: string,
     onChange: (val: string) => void,
-    autoComplete: 'current-password' | 'new-password'
+    autoComplete: "current-password" | "new-password",
   ) => (
     <PasswordInput
       id={id}
@@ -597,10 +598,10 @@ export const LandingAndAuthPortal: React.FC = () => {
         </div>
 
         <div>
-          {view === 'PATIENT_LOGIN' || view === 'PATIENT_REGISTER' ? (
+          {view === "PATIENT_LOGIN" || view === "PATIENT_REGISTER" ? (
             <button
               type="button"
-              onClick={() => switchView('NOT_A_PATIENT_HUB')}
+              onClick={() => switchView("NOT_A_PATIENT_HUB")}
               className="btn-secondary"
             >
               <span>Not a Patient?</span>
@@ -609,7 +610,7 @@ export const LandingAndAuthPortal: React.FC = () => {
           ) : (
             <button
               type="button"
-              onClick={() => switchView('PATIENT_LOGIN')}
+              onClick={() => switchView("PATIENT_LOGIN")}
               className="btn-secondary"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -622,9 +623,7 @@ export const LandingAndAuthPortal: React.FC = () => {
       {/* Centered Auth Workspace */}
       <main className="flex-1 flex flex-col items-center justify-center px-4 py-10">
         <div
-          className={`w-full ${
-            isWideForm ? 'max-w-xl' : 'max-w-md'
-          } space-y-4`}
+          className={`w-full ${isWideForm ? "max-w-xl" : "max-w-md"} space-y-4`}
         >
           <div className="bg-paper border border-line rounded-md surface-clip">
             {error && (
@@ -647,7 +646,7 @@ export const LandingAndAuthPortal: React.FC = () => {
             )}
 
             {/* 1. PATIENT SIGN IN */}
-            {view === 'PATIENT_LOGIN' && (
+            {view === "PATIENT_LOGIN" && (
               <div className="p-6 space-y-5">
                 <div className="flex items-start justify-between gap-3 border-b border-line pb-4">
                   <div>
@@ -662,7 +661,7 @@ export const LandingAndAuthPortal: React.FC = () => {
                 </div>
 
                 <form
-                  onSubmit={(e) => handleLoginSubmit(e, 'PATIENT')}
+                  onSubmit={(e) => handleLoginSubmit(e, "PATIENT")}
                   className="space-y-4"
                 >
                   <div>
@@ -689,17 +688,17 @@ export const LandingAndAuthPortal: React.FC = () => {
                   </div>
 
                   {renderPasswordField(
-                    'pat-login-pass',
-                    'Password',
+                    "pat-login-pass",
+                    "Password",
                     loginPassword,
                     setLoginPassword,
-                    'current-password'
+                    "current-password",
                   )}
 
                   <div className="flex justify-end -mt-2">
                     <button
                       type="button"
-                      onClick={() => openForgotPassword('PATIENT_LOGIN')}
+                      onClick={() => openForgotPassword("PATIENT_LOGIN")}
                       className="text-xs font-medium text-brand-700 hover:underline"
                     >
                       Forgot password?
@@ -711,21 +710,21 @@ export const LandingAndAuthPortal: React.FC = () => {
                     disabled={submitting}
                     className="btn-primary w-full py-2"
                   >
-                    {submitting ? 'Signing in...' : 'Sign In'}
+                    {submitting ? "Signing in..." : "Sign In"}
                   </button>
                 </form>
 
                 <div className="pt-4 border-t border-line flex items-center justify-between text-sm">
                   <button
                     type="button"
-                    onClick={() => switchView('PATIENT_REGISTER')}
+                    onClick={() => switchView("PATIENT_REGISTER")}
                     className="font-medium text-brand-700 hover:underline"
                   >
                     Create Patient Account
                   </button>
                   <button
                     type="button"
-                    onClick={() => switchView('NOT_A_PATIENT_HUB')}
+                    onClick={() => switchView("NOT_A_PATIENT_HUB")}
                     className="font-medium text-ink-2 hover:text-ink"
                   >
                     Not a Patient?
@@ -735,332 +734,341 @@ export const LandingAndAuthPortal: React.FC = () => {
             )}
 
             {/* 2. PATIENT REGISTRATION */}
-            {view === 'PATIENT_REGISTER' && (() => {
-              const isChildAccount = patAccountType === 'CHILD';
-              const isSeniorWithMaintainer =
-                patAccountType === 'OLD' && Boolean(patMaintainerId.trim());
-              const isContactOptional =
-                isChildAccount || isSeniorWithMaintainer;
+            {view === "PATIENT_REGISTER" &&
+              (() => {
+                const isChildAccount = patAccountType === "CHILD";
+                const isSeniorWithMaintainer =
+                  patAccountType === "OLD" && Boolean(patMaintainerId.trim());
+                const isContactOptional =
+                  isChildAccount || isSeniorWithMaintainer;
 
-              return (
-                <div className="p-6 space-y-5">
-                  <div className="border-b border-line pb-4">
-                    <h1 className="text-xl font-semibold text-ink">
-                      Create Patient Account
-                    </h1>
-                    <p className="text-sm text-mut mt-0.5">
-                      Register a Standard, Child, or Senior patient account and
-                      verify via one-time code.
-                    </p>
-                  </div>
-
-                  <form onSubmit={handlePatientRegister} className="space-y-4">
-                    <div>
-                      <label
-                        htmlFor="reg-name"
-                        className="block text-sm font-medium text-ink-2 mb-1"
-                      >
-                        Full Name
-                      </label>
-                      <input
-                        id="reg-name"
-                        name="name"
-                        type="text"
-                        required
-                        autoComplete="name"
-                        value={patName}
-                        onChange={(e) => setPatName(e.target.value)}
-                        placeholder={
-                          isChildAccount ? 'Ayan Ahmed' : 'Tanvir Ahmed'
-                        }
-                        className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base text-ink"
-                      />
+                return (
+                  <div className="p-6 space-y-5">
+                    <div className="border-b border-line pb-4">
+                      <h1 className="text-xl font-semibold text-ink">
+                        Create Patient Account
+                      </h1>
+                      <p className="text-sm text-mut mt-0.5">
+                        Register a Standard, Child, or Senior patient account
+                        and verify via one-time code.
+                      </p>
                     </div>
 
-                    <fieldset className="border border-line rounded-md p-3 bg-paper-2">
-                      <legend className="text-xs font-medium text-mut px-1">
-                        Account Category
-                      </legend>
-                      <div className="grid grid-cols-3 gap-2 mt-1">
-                        {(['NORMAL', 'CHILD', 'OLD'] as const).map((t) => (
-                          <label
-                            key={t}
-                            className={`flex items-center justify-center rounded border px-2.5 py-1.5 text-sm font-medium cursor-pointer ${
-                              patAccountType === t
-                                ? 'bg-brand-700 text-white border-brand-700'
-                                : 'bg-paper text-ink-2 border-line'
-                            }`}
-                          >
-                            <input
-                              type="radio"
-                              name="accountType"
-                              value={t}
-                              checked={patAccountType === t}
-                              onChange={() => {
-                                setPatAccountType(t);
-                                setMaintainerError('');
-                                if (t === 'NORMAL') {
-                                  setPatMaintainerId('');
-                                  setPatRelationshipLabel('');
-                                  setMaintainerCheckStatus('idle');
-                                  setMaintainerVerifiedInfo(null);
-                                }
-                              }}
-                              className="visually-hidden"
-                            />
-                            <span>
-                              {t === 'NORMAL'
-                                ? 'Standard'
-                                : t === 'CHILD'
-                                  ? 'Child'
-                                  : 'Senior'}
-                            </span>
-                          </label>
-                        ))}
+                    <form
+                      onSubmit={handlePatientRegister}
+                      className="space-y-4"
+                    >
+                      <div>
+                        <label
+                          htmlFor="reg-name"
+                          className="block text-sm font-medium text-ink-2 mb-1"
+                        >
+                          Full Name
+                        </label>
+                        <input
+                          id="reg-name"
+                          name="name"
+                          type="text"
+                          required
+                          autoComplete="name"
+                          value={patName}
+                          onChange={(e) => setPatName(e.target.value)}
+                          placeholder={
+                            isChildAccount ? "Ayan Ahmed" : "Tanvir Ahmed"
+                          }
+                          className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base text-ink"
+                        />
                       </div>
 
-                      {patAccountType !== 'NORMAL' && (
-                        <div className="mt-3 pt-3 border-t border-line space-y-2.5">
-                          <p className="text-xs text-ink-2 bg-paper border border-line rounded px-2.5 py-2">
-                            {isChildAccount
-                              ? 'Child accounts do not require their own email or phone number. Link a registered Standard adult Family Maintainer below (Child and Senior accounts cannot act as maintainers) — the 6-digit verification code goes to the Maintainer’s email, and the child can sign in anytime using their generated Patient ID (PAT-...).'
-                              : 'Link an existing registered Standard adult Family Maintainer if a family member will help manage this Senior account (Child and Senior accounts cannot act as maintainers; email & phone become optional once a Maintainer is linked).'}
-                          </p>
-
-                          <div>
+                      <fieldset className="border border-line rounded-md p-3 bg-paper-2">
+                        <legend className="text-xs font-medium text-mut px-1">
+                          Account Category
+                        </legend>
+                        <div className="grid grid-cols-3 gap-2 mt-1">
+                          {(["NORMAL", "CHILD", "OLD"] as const).map((t) => (
                             <label
-                              htmlFor="reg-maintainer-id"
-                              className="block text-xs font-medium text-ink-2 mb-1"
+                              key={t}
+                              className={`flex items-center justify-center rounded border px-2.5 py-1.5 text-sm font-medium cursor-pointer ${
+                                patAccountType === t
+                                  ? "bg-brand-700 text-white border-brand-700"
+                                  : "bg-paper text-ink-2 border-line"
+                              }`}
                             >
-                              Family Maintainer (Patient ID, Email, or Phone)
-                              {isChildAccount ? (
-                                <span className="text-accent-600"> *</span>
-                              ) : (
-                                <span className="font-normal text-mut">
-                                  {' '}
-                                  (Optional)
-                                </span>
-                              )}
-                            </label>
-                            <div className="flex gap-1.5">
                               <input
-                                id="reg-maintainer-id"
-                                name="maintainerIdentifier"
-                                type="text"
-                                required={isChildAccount}
-                                autoCorrect="off"
-                                autoCapitalize="none"
-                                spellCheck={false}
-                                aria-invalid={
-                                  maintainerCheckStatus === 'invalid'
-                                }
-                                value={patMaintainerId}
-                                onChange={(e) => {
-                                  setPatMaintainerId(e.target.value);
-                                  setMaintainerCheckStatus('idle');
-                                  setMaintainerVerifiedInfo(null);
-                                  setMaintainerError('');
-                                }}
-                                onBlur={() => {
-                                  if (patMaintainerId.trim() || isChildAccount) {
-                                    void validateMaintainerNow(patMaintainerId);
+                                type="radio"
+                                name="accountType"
+                                value={t}
+                                checked={patAccountType === t}
+                                onChange={() => {
+                                  setPatAccountType(t);
+                                  setMaintainerError("");
+                                  if (t === "NORMAL") {
+                                    setPatMaintainerId("");
+                                    setPatRelationshipLabel("");
+                                    setMaintainerCheckStatus("idle");
+                                    setMaintainerVerifiedInfo(null);
                                   }
                                 }}
-                                placeholder="e.g. PAT-2026-100001 or patient@demo.bd"
-                                className="flex-1 rounded-md border border-line bg-paper px-3 py-1.5 text-sm text-ink"
+                                className="visually-hidden"
                               />
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  void validateMaintainerNow(patMaintainerId)
-                                }
-                                disabled={
-                                  maintainerCheckStatus === 'checking' ||
-                                  !patMaintainerId.trim()
-                                }
-                                className="btn-secondary !py-1.5 !px-3 text-xs shrink-0"
-                              >
-                                {maintainerCheckStatus === 'checking'
-                                  ? 'Checking...'
-                                  : 'Verify'}
-                              </button>
-                            </div>
-
-                            {maintainerCheckStatus === 'valid' &&
-                              maintainerVerifiedInfo && (
-                                <div
-                                  role="status"
-                                  className="mt-1.5 flex items-start gap-1.5 rounded border border-brand-200 bg-brand-50 px-2.5 py-1.5 text-xs text-brand-800"
-                                >
-                                  <CheckCircle2
-                                    className="w-3.5 h-3.5 mt-0.5 shrink-0 text-brand-700"
-                                    aria-hidden="true"
-                                  />
-                                  <span>
-                                    Maintainer verified:{' '}
-                                    <strong>
-                                      {maintainerVerifiedInfo.name}
-                                    </strong>{' '}
-                                    (
-                                    <span className="font-mono">
-                                      {maintainerVerifiedInfo.uniqueId}
-                                    </span>
-                                    )
-                                    {maintainerVerifiedInfo.maskedEmail
-                                      ? ` · OTP email: ${maintainerVerifiedInfo.maskedEmail}`
-                                      : ''}
-                                  </span>
-                                </div>
-                              )}
-
-                            {maintainerCheckStatus === 'invalid' &&
-                              maintainerError && (
-                                <div
-                                  role="alert"
-                                  className="mt-1.5 flex items-start gap-1.5 rounded border border-accent-100 bg-accent-50 px-2.5 py-1.5 text-xs text-accent-700"
-                                >
-                                  <AlertCircle
-                                    className="w-3.5 h-3.5 mt-0.5 shrink-0 text-accent-600"
-                                    aria-hidden="true"
-                                  />
-                                  <span>{maintainerError}</span>
-                                </div>
-                              )}
-                          </div>
-
-                          <div>
-                            <label
-                              htmlFor="reg-relationship"
-                              className="block text-xs font-medium text-ink-2 mb-1"
-                            >
-                              Relationship{' '}
-                              <span className="font-normal text-mut">
-                                (Optional)
+                              <span>
+                                {t === "NORMAL"
+                                  ? "Standard"
+                                  : t === "CHILD"
+                                    ? "Child"
+                                    : "Senior"}
                               </span>
                             </label>
-                            <input
-                              id="reg-relationship"
-                              type="text"
-                              value={patRelationshipLabel}
-                              onChange={(e) =>
-                                setPatRelationshipLabel(e.target.value)
-                              }
-                              placeholder={
-                                isChildAccount
-                                  ? 'e.g. Son, Daughter'
-                                  : 'e.g. Father, Mother, Senior Parent'
-                              }
-                              className="w-full rounded-md border border-line bg-paper px-3 py-1.5 text-sm text-ink"
-                            />
-                          </div>
+                          ))}
                         </div>
+
+                        {patAccountType !== "NORMAL" && (
+                          <div className="mt-3 pt-3 border-t border-line space-y-2.5">
+                            <p className="text-xs text-ink-2 bg-paper border border-line rounded px-2.5 py-2">
+                              {isChildAccount
+                                ? "Child accounts do not require their own email or phone number. Link a registered Standard adult Family Maintainer below (Child and Senior accounts cannot act as maintainers) — the 6-digit verification code goes to the Maintainer’s email, and the child can sign in anytime using their generated Patient ID (PAT-...)."
+                                : "Link an existing registered Standard adult Family Maintainer if a family member will help manage this Senior account (Child and Senior accounts cannot act as maintainers; email & phone become optional once a Maintainer is linked)."}
+                            </p>
+
+                            <div>
+                              <label
+                                htmlFor="reg-maintainer-id"
+                                className="block text-xs font-medium text-ink-2 mb-1"
+                              >
+                                Family Maintainer (Patient ID, Email, or Phone)
+                                {isChildAccount ? (
+                                  <span className="text-accent-600"> *</span>
+                                ) : (
+                                  <span className="font-normal text-mut">
+                                    {" "}
+                                    (Optional)
+                                  </span>
+                                )}
+                              </label>
+                              <div className="flex gap-1.5">
+                                <input
+                                  id="reg-maintainer-id"
+                                  name="maintainerIdentifier"
+                                  type="text"
+                                  required={isChildAccount}
+                                  autoCorrect="off"
+                                  autoCapitalize="none"
+                                  spellCheck={false}
+                                  aria-invalid={
+                                    maintainerCheckStatus === "invalid"
+                                  }
+                                  value={patMaintainerId}
+                                  onChange={(e) => {
+                                    setPatMaintainerId(e.target.value);
+                                    setMaintainerCheckStatus("idle");
+                                    setMaintainerVerifiedInfo(null);
+                                    setMaintainerError("");
+                                  }}
+                                  onBlur={() => {
+                                    if (
+                                      patMaintainerId.trim() ||
+                                      isChildAccount
+                                    ) {
+                                      void validateMaintainerNow(
+                                        patMaintainerId,
+                                      );
+                                    }
+                                  }}
+                                  placeholder="e.g. PAT-2026-100001 or patient@demo.bd"
+                                  className="flex-1 rounded-md border border-line bg-paper px-3 py-1.5 text-sm text-ink"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void validateMaintainerNow(patMaintainerId)
+                                  }
+                                  disabled={
+                                    maintainerCheckStatus === "checking" ||
+                                    !patMaintainerId.trim()
+                                  }
+                                  className="btn-secondary !py-1.5 !px-3 text-xs shrink-0"
+                                >
+                                  {maintainerCheckStatus === "checking"
+                                    ? "Checking..."
+                                    : "Verify"}
+                                </button>
+                              </div>
+
+                              {maintainerCheckStatus === "valid" &&
+                                maintainerVerifiedInfo && (
+                                  <div
+                                    role="status"
+                                    className="mt-1.5 flex items-start gap-1.5 rounded border border-brand-200 bg-brand-50 px-2.5 py-1.5 text-xs text-brand-800"
+                                  >
+                                    <CheckCircle2
+                                      className="w-3.5 h-3.5 mt-0.5 shrink-0 text-brand-700"
+                                      aria-hidden="true"
+                                    />
+                                    <span>
+                                      Maintainer verified:{" "}
+                                      <strong>
+                                        {maintainerVerifiedInfo.name}
+                                      </strong>{" "}
+                                      (
+                                      <span className="font-mono">
+                                        {maintainerVerifiedInfo.uniqueId}
+                                      </span>
+                                      )
+                                      {maintainerVerifiedInfo.maskedEmail
+                                        ? ` · OTP email: ${maintainerVerifiedInfo.maskedEmail}`
+                                        : ""}
+                                    </span>
+                                  </div>
+                                )}
+
+                              {maintainerCheckStatus === "invalid" &&
+                                maintainerError && (
+                                  <div
+                                    role="alert"
+                                    className="mt-1.5 flex items-start gap-1.5 rounded border border-accent-100 bg-accent-50 px-2.5 py-1.5 text-xs text-accent-700"
+                                  >
+                                    <AlertCircle
+                                      className="w-3.5 h-3.5 mt-0.5 shrink-0 text-accent-600"
+                                      aria-hidden="true"
+                                    />
+                                    <span>{maintainerError}</span>
+                                  </div>
+                                )}
+                            </div>
+
+                            <div>
+                              <label
+                                htmlFor="reg-relationship"
+                                className="block text-xs font-medium text-ink-2 mb-1"
+                              >
+                                Relationship{" "}
+                                <span className="font-normal text-mut">
+                                  (Optional)
+                                </span>
+                              </label>
+                              <input
+                                id="reg-relationship"
+                                type="text"
+                                value={patRelationshipLabel}
+                                onChange={(e) =>
+                                  setPatRelationshipLabel(e.target.value)
+                                }
+                                placeholder={
+                                  isChildAccount
+                                    ? "e.g. Son, Daughter"
+                                    : "e.g. Father, Mother, Senior Parent"
+                                }
+                                className="w-full rounded-md border border-line bg-paper px-3 py-1.5 text-sm text-ink"
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </fieldset>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label
+                            htmlFor="reg-email"
+                            className="block text-sm font-medium text-ink-2 mb-1"
+                          >
+                            Email Address
+                            {isContactOptional && (
+                              <span className="text-xs font-normal text-mut">
+                                {" "}
+                                (Optional)
+                              </span>
+                            )}
+                          </label>
+                          <input
+                            id="reg-email"
+                            name="email"
+                            type="email"
+                            required={!isContactOptional}
+                            autoComplete="email"
+                            autoCorrect="off"
+                            autoCapitalize="none"
+                            value={patEmail}
+                            onChange={(e) => setPatEmail(e.target.value)}
+                            placeholder={
+                              isChildAccount
+                                ? "Optional — uses Maintainer email"
+                                : "name@example.com"
+                            }
+                            className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base text-ink"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="reg-phone"
+                            className="block text-sm font-medium text-ink-2 mb-1"
+                          >
+                            Phone Number
+                            {isContactOptional && (
+                              <span className="text-xs font-normal text-mut">
+                                {" "}
+                                (Optional)
+                              </span>
+                            )}
+                          </label>
+                          <input
+                            id="reg-phone"
+                            name="phone"
+                            type="tel"
+                            required={!isContactOptional}
+                            autoComplete="tel"
+                            value={patPhone}
+                            onChange={(e) => setPatPhone(e.target.value)}
+                            placeholder={
+                              isChildAccount
+                                ? "Optional for Child"
+                                : "+88017XXXXXXXX"
+                            }
+                            className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base text-ink"
+                          />
+                        </div>
+                      </div>
+
+                      {renderPasswordField(
+                        "reg-password",
+                        "Password (minimum 6 characters)",
+                        patPassword,
+                        setPatPassword,
+                        "new-password",
                       )}
-                    </fieldset>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label
-                          htmlFor="reg-email"
-                          className="block text-sm font-medium text-ink-2 mb-1"
-                        >
-                          Email Address
-                          {isContactOptional && (
-                            <span className="text-xs font-normal text-mut">
-                              {' '}
-                              (Optional)
-                            </span>
-                          )}
-                        </label>
-                        <input
-                          id="reg-email"
-                          name="email"
-                          type="email"
-                          required={!isContactOptional}
-                          autoComplete="email"
-                          autoCorrect="off"
-                          autoCapitalize="none"
-                          value={patEmail}
-                          onChange={(e) => setPatEmail(e.target.value)}
-                          placeholder={
-                            isChildAccount
-                              ? 'Optional — uses Maintainer email'
-                              : 'name@example.com'
-                          }
-                          className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base text-ink"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="reg-phone"
-                          className="block text-sm font-medium text-ink-2 mb-1"
-                        >
-                          Phone Number
-                          {isContactOptional && (
-                            <span className="text-xs font-normal text-mut">
-                              {' '}
-                              (Optional)
-                            </span>
-                          )}
-                        </label>
-                        <input
-                          id="reg-phone"
-                          name="phone"
-                          type="tel"
-                          required={!isContactOptional}
-                          autoComplete="tel"
-                          value={patPhone}
-                          onChange={(e) => setPatPhone(e.target.value)}
-                          placeholder={
-                            isChildAccount
-                              ? 'Optional for Child'
-                              : '+88017XXXXXXXX'
-                          }
-                          className="w-full rounded-md border border-line bg-paper px-3 py-2 text-base text-ink"
-                        />
-                      </div>
+                      <button
+                        type="submit"
+                        disabled={
+                          submitting ||
+                          maintainerCheckStatus === "checking" ||
+                          (patAccountType !== "NORMAL" &&
+                            maintainerCheckStatus === "invalid")
+                        }
+                        className="btn-primary w-full py-2"
+                      >
+                        {submitting
+                          ? "Creating account..."
+                          : isChildAccount && !patEmail.trim()
+                            ? "Register Child & Send OTP to Maintainer"
+                            : "Register & Send OTP"}
+                      </button>
+                    </form>
+
+                    <div className="pt-4 border-t border-line text-sm">
+                      <button
+                        type="button"
+                        onClick={() => switchView("PATIENT_LOGIN")}
+                        className="font-medium text-brand-700 hover:underline"
+                      >
+                        Already have an account? Sign In
+                      </button>
                     </div>
-
-                    {renderPasswordField(
-                      'reg-password',
-                      'Password (minimum 6 characters)',
-                      patPassword,
-                      setPatPassword,
-                      'new-password'
-                    )}
-
-                    <button
-                      type="submit"
-                      disabled={
-                        submitting ||
-                        maintainerCheckStatus === 'checking' ||
-                        (patAccountType !== 'NORMAL' &&
-                          maintainerCheckStatus === 'invalid')
-                      }
-                      className="btn-primary w-full py-2"
-                    >
-                      {submitting
-                        ? 'Creating account...'
-                        : isChildAccount && !patEmail.trim()
-                          ? 'Register Child & Send OTP to Maintainer'
-                          : 'Register & Send OTP'}
-                    </button>
-                  </form>
-
-                  <div className="pt-4 border-t border-line text-sm">
-                    <button
-                      type="button"
-                      onClick={() => switchView('PATIENT_LOGIN')}
-                      className="font-medium text-brand-700 hover:underline"
-                    >
-                      Already have an account? Sign In
-                    </button>
                   </div>
-                </div>
-              );
-            })()}
+                );
+              })()}
 
             {/* 3. OTP VERIFICATION */}
-            {view === 'PATIENT_OTP' && (
+            {view === "PATIENT_OTP" && (
               <div className="p-6 space-y-5">
                 <div className="border-b border-line pb-4">
                   <h1 className="text-xl font-semibold text-ink">
@@ -1084,13 +1092,13 @@ export const LandingAndAuthPortal: React.FC = () => {
                       {otpSentToMaintainer ? (
                         <>
                           Enter the 6-digit verification code sent to Family
-                          Maintainer{' '}
+                          Maintainer{" "}
                           {otpMaintainerSummary?.name && (
                             <span className="font-medium text-ink">
                               {otpMaintainerSummary.name}
                             </span>
-                          )}{' '}
-                          at{' '}
+                          )}{" "}
+                          at{" "}
                           <span className="font-medium text-ink">
                             {otpTargetEmailMasked}
                           </span>
@@ -1098,7 +1106,7 @@ export const LandingAndAuthPortal: React.FC = () => {
                         </>
                       ) : (
                         <>
-                          Enter the 6-digit verification code sent to{' '}
+                          Enter the 6-digit verification code sent to{" "}
                           <span className="font-medium text-ink">
                             {otpTargetEmailMasked || otpIdentifier}
                           </span>
@@ -1138,7 +1146,7 @@ export const LandingAndAuthPortal: React.FC = () => {
                     disabled={submitting}
                     className="btn-primary w-full py-2"
                   >
-                    {submitting ? 'Verifying...' : 'Verify & Continue'}
+                    {submitting ? "Verifying..." : "Verify & Continue"}
                   </button>
                 </form>
 
@@ -1149,11 +1157,11 @@ export const LandingAndAuthPortal: React.FC = () => {
                     disabled={resendingOtp || !otpIdentifier}
                     className="font-medium text-brand-700 hover:underline disabled:opacity-50"
                   >
-                    {resendingOtp ? 'Sending new code...' : 'Resend Code'}
+                    {resendingOtp ? "Sending new code..." : "Resend Code"}
                   </button>
                   <button
                     type="button"
-                    onClick={() => switchView('PATIENT_LOGIN')}
+                    onClick={() => switchView("PATIENT_LOGIN")}
                     className="text-mut hover:text-ink hover:underline"
                   >
                     Back to Sign In
@@ -1163,19 +1171,19 @@ export const LandingAndAuthPortal: React.FC = () => {
             )}
 
             {/* 3b. FORGOT / RESET PASSWORD (2-STEP EMAIL CODE RECOVERY) */}
-            {view === 'FORGOT_PASSWORD' && (
+            {view === "FORGOT_PASSWORD" && (
               <div className="p-6 space-y-5">
                 <div className="border-b border-line pb-4 space-y-3">
                   <nav aria-label="Password reset progress">
                     <ol className="flex items-center gap-2 text-xs">
                       <li
                         aria-current={
-                          forgotStep === 'REQUEST' ? 'step' : undefined
+                          forgotStep === "REQUEST" ? "step" : undefined
                         }
                         className={`rounded-full px-2.5 py-0.5 font-medium ${
-                          forgotStep === 'REQUEST'
-                            ? 'bg-brand-700 text-white'
-                            : 'bg-brand-50 text-brand-800 border border-brand-200'
+                          forgotStep === "REQUEST"
+                            ? "bg-brand-700 text-white"
+                            : "bg-brand-50 text-brand-800 border border-brand-200"
                         }`}
                       >
                         1. Request Code
@@ -1185,12 +1193,12 @@ export const LandingAndAuthPortal: React.FC = () => {
                       </li>
                       <li
                         aria-current={
-                          forgotStep === 'VERIFY' ? 'step' : undefined
+                          forgotStep === "VERIFY" ? "step" : undefined
                         }
                         className={`rounded-full px-2.5 py-0.5 font-medium ${
-                          forgotStep === 'VERIFY'
-                            ? 'bg-brand-700 text-white'
-                            : 'bg-paper-2 text-mut border border-line'
+                          forgotStep === "VERIFY"
+                            ? "bg-brand-700 text-white"
+                            : "bg-paper-2 text-mut border border-line"
                         }`}
                       >
                         2. Set New Password
@@ -1204,21 +1212,21 @@ export const LandingAndAuthPortal: React.FC = () => {
                       tabIndex={-1}
                       className="text-xl font-semibold text-ink focus:outline-none"
                     >
-                      {forgotStep === 'REQUEST'
-                        ? 'Reset Your Password'
-                        : 'Enter Reset Code & New Password'}
+                      {forgotStep === "REQUEST"
+                        ? "Reset Your Password"
+                        : "Enter Reset Code & New Password"}
                     </h1>
                     <p className="text-sm text-mut mt-0.5">
-                      {forgotStep === 'REQUEST'
-                        ? 'Works for Patient, Doctor, and Hospital Workspace accounts.'
+                      {forgotStep === "REQUEST"
+                        ? "Works for Patient, Doctor, and Hospital Workspace accounts."
                         : resetMaskedEmail
                           ? `Enter the 6-digit code sent to ${resetMaskedEmail} and choose a new password.`
-                          : 'Enter the 6-digit code sent to your registered email and choose a new password.'}
+                          : "Enter the 6-digit code sent to your registered email and choose a new password."}
                     </p>
                   </div>
                 </div>
 
-                {forgotStep === 'REQUEST' ? (
+                {forgotStep === "REQUEST" ? (
                   <form
                     onSubmit={handleRequestPasswordReset}
                     className="space-y-4"
@@ -1257,7 +1265,7 @@ export const LandingAndAuthPortal: React.FC = () => {
                       disabled={submitting}
                       className="btn-primary w-full py-2"
                     >
-                      {submitting ? 'Sending Reset Code...' : 'Send Reset Code'}
+                      {submitting ? "Sending Reset Code..." : "Send Reset Code"}
                     </button>
                   </form>
                 ) : (
@@ -1267,7 +1275,7 @@ export const LandingAndAuthPortal: React.FC = () => {
                   >
                     <div className="rounded-md border border-line bg-paper-2 px-3 py-2 flex items-center justify-between gap-2 text-xs">
                       <span className="text-mut truncate">
-                        Account:{' '}
+                        Account:{" "}
                         <span className="font-medium text-ink">
                           {resetMaskedEmail || resetIdentifier}
                         </span>
@@ -1275,9 +1283,9 @@ export const LandingAndAuthPortal: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => {
-                          setError('');
-                          setSuccessMsg('');
-                          setForgotStep('REQUEST');
+                          setError("");
+                          setSuccessMsg("");
+                          setForgotStep("REQUEST");
                         }}
                         className="font-medium text-brand-700 hover:underline shrink-0"
                       >
@@ -1309,7 +1317,9 @@ export const LandingAndAuthPortal: React.FC = () => {
                         required
                         value={resetCode}
                         onChange={(e) =>
-                          setResetCode(e.target.value.replace(/\D/g, '').slice(0, 6))
+                          setResetCode(
+                            e.target.value.replace(/\D/g, "").slice(0, 6),
+                          )
                         }
                         placeholder="123456"
                         className="w-full rounded-md border border-line bg-paper px-3 py-2.5 text-center font-mono text-xl font-semibold tracking-widest text-ink"
@@ -1337,20 +1347,20 @@ export const LandingAndAuthPortal: React.FC = () => {
                       disabled={submitting}
                       className="btn-primary w-full py-2"
                     >
-                      {submitting ? 'Resetting Password...' : 'Reset Password'}
+                      {submitting ? "Resetting Password..." : "Reset Password"}
                     </button>
                   </form>
                 )}
 
                 <div className="pt-4 border-t border-line flex items-center justify-between gap-2 text-sm">
-                  {forgotStep === 'VERIFY' ? (
+                  {forgotStep === "VERIFY" ? (
                     <button
                       type="button"
                       onClick={handleResendPasswordReset}
                       disabled={resendingReset || !resetIdentifier.trim()}
                       className="font-medium text-brand-700 hover:underline disabled:opacity-50"
                     >
-                      {resendingReset ? 'Sending new code...' : 'Resend Code'}
+                      {resendingReset ? "Sending new code..." : "Resend Code"}
                     </button>
                   ) : (
                     <span className="text-xs text-mut">
@@ -1369,7 +1379,7 @@ export const LandingAndAuthPortal: React.FC = () => {
             )}
 
             {/* 4. NOT A PATIENT HUB */}
-            {view === 'NOT_A_PATIENT_HUB' && (
+            {view === "NOT_A_PATIENT_HUB" && (
               <div className="p-6 space-y-4">
                 <div className="border-b border-line pb-4">
                   <h1 className="text-xl font-semibold text-ink">
@@ -1396,14 +1406,14 @@ export const LandingAndAuthPortal: React.FC = () => {
                     <div className="flex gap-2">
                       <button
                         type="button"
-                        onClick={() => switchView('DOCTOR_LOGIN')}
+                        onClick={() => switchView("DOCTOR_LOGIN")}
                         className="btn-primary flex-1"
                       >
                         Doctor Sign In
                       </button>
                       <button
                         type="button"
-                        onClick={() => switchView('DOCTOR_REGISTER')}
+                        onClick={() => switchView("DOCTOR_REGISTER")}
                         className="btn-secondary flex-1"
                       >
                         Apply as Doctor
@@ -1425,14 +1435,14 @@ export const LandingAndAuthPortal: React.FC = () => {
                     <div className="flex gap-2">
                       <button
                         type="button"
-                        onClick={() => switchView('WORKSPACE_LOGIN')}
+                        onClick={() => switchView("WORKSPACE_LOGIN")}
                         className="btn-primary flex-1"
                       >
                         Hospital Sign In
                       </button>
                       <button
                         type="button"
-                        onClick={() => switchView('WORKSPACE_REGISTER')}
+                        onClick={() => switchView("WORKSPACE_REGISTER")}
                         className="btn-secondary flex-1"
                       >
                         Register Facility
@@ -1454,7 +1464,7 @@ export const LandingAndAuthPortal: React.FC = () => {
                     </div>
                     <button
                       type="button"
-                      onClick={() => switchView('DGHS_LOGIN')}
+                      onClick={() => switchView("DGHS_LOGIN")}
                       className="btn-secondary"
                     >
                       Registry Sign In
@@ -1465,7 +1475,7 @@ export const LandingAndAuthPortal: React.FC = () => {
             )}
 
             {/* 5. DOCTOR SIGN IN */}
-            {view === 'DOCTOR_LOGIN' && (
+            {view === "DOCTOR_LOGIN" && (
               <div className="p-6 space-y-5">
                 <div className="border-b border-line pb-4">
                   <h1 className="text-xl font-semibold text-ink">
@@ -1478,7 +1488,7 @@ export const LandingAndAuthPortal: React.FC = () => {
                 </div>
 
                 <form
-                  onSubmit={(e) => handleLoginSubmit(e, 'DOCTOR')}
+                  onSubmit={(e) => handleLoginSubmit(e, "DOCTOR")}
                   className="space-y-4"
                 >
                   <div>
@@ -1501,17 +1511,17 @@ export const LandingAndAuthPortal: React.FC = () => {
                   </div>
 
                   {renderPasswordField(
-                    'doc-login-pass',
-                    'Password',
+                    "doc-login-pass",
+                    "Password",
                     loginPassword,
                     setLoginPassword,
-                    'current-password'
+                    "current-password",
                   )}
 
                   <div className="flex justify-end -mt-2">
                     <button
                       type="button"
-                      onClick={() => openForgotPassword('DOCTOR_LOGIN')}
+                      onClick={() => openForgotPassword("DOCTOR_LOGIN")}
                       className="text-xs font-medium text-brand-700 hover:underline"
                     >
                       Forgot password?
@@ -1523,21 +1533,21 @@ export const LandingAndAuthPortal: React.FC = () => {
                     disabled={submitting}
                     className="btn-primary w-full py-2"
                   >
-                    {submitting ? 'Signing in...' : 'Sign In as Doctor'}
+                    {submitting ? "Signing in..." : "Sign In as Doctor"}
                   </button>
                 </form>
 
                 <div className="pt-4 border-t border-line flex items-center justify-between text-sm">
                   <button
                     type="button"
-                    onClick={() => switchView('DOCTOR_REGISTER')}
+                    onClick={() => switchView("DOCTOR_REGISTER")}
                     className="font-medium text-brand-700 hover:underline"
                   >
                     Apply for Doctor Registration
                   </button>
                   <button
                     type="button"
-                    onClick={() => switchView('NOT_A_PATIENT_HUB')}
+                    onClick={() => switchView("NOT_A_PATIENT_HUB")}
                     className="text-mut hover:text-ink"
                   >
                     Back
@@ -1547,7 +1557,7 @@ export const LandingAndAuthPortal: React.FC = () => {
             )}
 
             {/* 6. DOCTOR REGISTRATION */}
-            {view === 'DOCTOR_REGISTER' && (
+            {view === "DOCTOR_REGISTER" && (
               <div className="p-6 space-y-5">
                 <div className="border-b border-line pb-4">
                   <h1 className="text-xl font-semibold text-ink">
@@ -1683,11 +1693,11 @@ export const LandingAndAuthPortal: React.FC = () => {
                   </div>
 
                   {renderPasswordField(
-                    'doc-reg-pass',
-                    'Password',
+                    "doc-reg-pass",
+                    "Password",
                     docPassword,
                     setDocPassword,
-                    'new-password'
+                    "new-password",
                   )}
 
                   <button
@@ -1696,22 +1706,22 @@ export const LandingAndAuthPortal: React.FC = () => {
                     className="btn-primary w-full py-2"
                   >
                     {submitting
-                      ? 'Submitting application...'
-                      : 'Submit Doctor Application'}
+                      ? "Submitting application..."
+                      : "Submit Doctor Application"}
                   </button>
                 </form>
 
                 <div className="pt-3 border-t border-line flex justify-between text-sm">
                   <button
                     type="button"
-                    onClick={() => switchView('DOCTOR_LOGIN')}
+                    onClick={() => switchView("DOCTOR_LOGIN")}
                     className="font-medium text-brand-700 hover:underline"
                   >
                     Already registered? Sign In
                   </button>
                   <button
                     type="button"
-                    onClick={() => switchView('NOT_A_PATIENT_HUB')}
+                    onClick={() => switchView("NOT_A_PATIENT_HUB")}
                     className="text-mut hover:text-ink"
                   >
                     Back
@@ -1721,7 +1731,7 @@ export const LandingAndAuthPortal: React.FC = () => {
             )}
 
             {/* 7. WORKSPACE / HOSPITAL SIGN IN */}
-            {view === 'WORKSPACE_LOGIN' && (
+            {view === "WORKSPACE_LOGIN" && (
               <div className="p-6 space-y-5">
                 <div className="border-b border-line pb-4">
                   <h1 className="text-xl font-semibold text-ink">
@@ -1733,7 +1743,7 @@ export const LandingAndAuthPortal: React.FC = () => {
                 </div>
 
                 <form
-                  onSubmit={(e) => handleLoginSubmit(e, 'WORKSPACE')}
+                  onSubmit={(e) => handleLoginSubmit(e, "WORKSPACE")}
                   className="space-y-4"
                 >
                   <div>
@@ -1756,17 +1766,17 @@ export const LandingAndAuthPortal: React.FC = () => {
                   </div>
 
                   {renderPasswordField(
-                    'ws-login-pass',
-                    'Password',
+                    "ws-login-pass",
+                    "Password",
                     loginPassword,
                     setLoginPassword,
-                    'current-password'
+                    "current-password",
                   )}
 
                   <div className="flex justify-end -mt-2">
                     <button
                       type="button"
-                      onClick={() => openForgotPassword('WORKSPACE_LOGIN')}
+                      onClick={() => openForgotPassword("WORKSPACE_LOGIN")}
                       className="text-xs font-medium text-brand-700 hover:underline"
                     >
                       Forgot password?
@@ -1778,21 +1788,21 @@ export const LandingAndAuthPortal: React.FC = () => {
                     disabled={submitting}
                     className="btn-primary w-full py-2"
                   >
-                    {submitting ? 'Signing in...' : 'Sign In to Workspace'}
+                    {submitting ? "Signing in..." : "Sign In to Workspace"}
                   </button>
                 </form>
 
                 <div className="pt-4 border-t border-line flex items-center justify-between text-sm">
                   <button
                     type="button"
-                    onClick={() => switchView('WORKSPACE_REGISTER')}
+                    onClick={() => switchView("WORKSPACE_REGISTER")}
                     className="font-medium text-brand-700 hover:underline"
                   >
                     Register New Facility
                   </button>
                   <button
                     type="button"
-                    onClick={() => switchView('NOT_A_PATIENT_HUB')}
+                    onClick={() => switchView("NOT_A_PATIENT_HUB")}
                     className="text-mut hover:text-ink"
                   >
                     Back
@@ -1802,7 +1812,7 @@ export const LandingAndAuthPortal: React.FC = () => {
             )}
 
             {/* 8. WORKSPACE / HOSPITAL REGISTRATION */}
-            {view === 'WORKSPACE_REGISTER' && (
+            {view === "WORKSPACE_REGISTER" && (
               <div className="p-6 space-y-5">
                 <div className="border-b border-line pb-4">
                   <h1 className="text-xl font-semibold text-ink">
@@ -1814,7 +1824,10 @@ export const LandingAndAuthPortal: React.FC = () => {
                   </p>
                 </div>
 
-                <form onSubmit={handleWorkspaceRegister} className="space-y-3.5">
+                <form
+                  onSubmit={handleWorkspaceRegister}
+                  className="space-y-3.5"
+                >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-ink-2 mb-1">
@@ -1951,11 +1964,11 @@ export const LandingAndAuthPortal: React.FC = () => {
 
                     <div className="mt-3">
                       {renderPasswordField(
-                        'ws-owner-pass',
-                        'Owner Password',
+                        "ws-owner-pass",
+                        "Owner Password",
                         ownerPassword,
                         setOwnerPassword,
-                        'new-password'
+                        "new-password",
                       )}
                     </div>
                   </div>
@@ -1966,22 +1979,22 @@ export const LandingAndAuthPortal: React.FC = () => {
                     className="btn-primary w-full py-2"
                   >
                     {submitting
-                      ? 'Submitting application...'
-                      : 'Submit Facility Registration'}
+                      ? "Submitting application..."
+                      : "Submit Facility Registration"}
                   </button>
                 </form>
 
                 <div className="pt-3 border-t border-line flex justify-between text-sm">
                   <button
                     type="button"
-                    onClick={() => switchView('WORKSPACE_LOGIN')}
+                    onClick={() => switchView("WORKSPACE_LOGIN")}
                     className="font-medium text-brand-700 hover:underline"
                   >
                     Already registered? Sign In
                   </button>
                   <button
                     type="button"
-                    onClick={() => switchView('NOT_A_PATIENT_HUB')}
+                    onClick={() => switchView("NOT_A_PATIENT_HUB")}
                     className="text-mut hover:text-ink"
                   >
                     Back
@@ -1991,7 +2004,7 @@ export const LandingAndAuthPortal: React.FC = () => {
             )}
 
             {/* 9. CENTRAL REGISTRY (DGHS) SIGN IN */}
-            {view === 'DGHS_LOGIN' && (
+            {view === "DGHS_LOGIN" && (
               <div className="p-6 space-y-5">
                 <div className="border-b border-line pb-4">
                   <h1 className="text-xl font-semibold text-ink">
@@ -2004,7 +2017,7 @@ export const LandingAndAuthPortal: React.FC = () => {
                 </div>
 
                 <form
-                  onSubmit={(e) => handleLoginSubmit(e, 'CENTRAL_REGISTRY')}
+                  onSubmit={(e) => handleLoginSubmit(e, "CENTRAL_REGISTRY")}
                   className="space-y-4"
                 >
                   <div>
@@ -2027,11 +2040,11 @@ export const LandingAndAuthPortal: React.FC = () => {
                   </div>
 
                   {renderPasswordField(
-                    'dghs-login-pass',
-                    'Password',
+                    "dghs-login-pass",
+                    "Password",
                     loginPassword,
                     setLoginPassword,
-                    'current-password'
+                    "current-password",
                   )}
 
                   <button
@@ -2039,14 +2052,14 @@ export const LandingAndAuthPortal: React.FC = () => {
                     disabled={submitting}
                     className="btn-primary w-full py-2"
                   >
-                    {submitting ? 'Authenticating...' : 'Sign In to Registry'}
+                    {submitting ? "Authenticating..." : "Sign In to Registry"}
                   </button>
                 </form>
 
                 <div className="pt-3 border-t border-line text-sm">
                   <button
                     type="button"
-                    onClick={() => switchView('NOT_A_PATIENT_HUB')}
+                    onClick={() => switchView("NOT_A_PATIENT_HUB")}
                     className="text-mut hover:text-ink"
                   >
                     ← Back to Provider Portals
@@ -2066,9 +2079,9 @@ export const LandingAndAuthPortal: React.FC = () => {
                 type="button"
                 onClick={() =>
                   handleQuickDemoLogin(
-                    'patient@demo.bd',
-                    'Demo@2026',
-                    'PATIENT'
+                    "patient@demo.bd",
+                    "Demo@2026",
+                    "PATIENT",
                   )
                 }
                 className="btn-secondary justify-start text-left"
@@ -2078,7 +2091,7 @@ export const LandingAndAuthPortal: React.FC = () => {
               <button
                 type="button"
                 onClick={() =>
-                  handleQuickDemoLogin('child@demo.bd', 'Demo@2026', 'PATIENT')
+                  handleQuickDemoLogin("child@demo.bd", "Demo@2026", "PATIENT")
                 }
                 className="btn-secondary justify-start text-left"
               >
@@ -2088,9 +2101,9 @@ export const LandingAndAuthPortal: React.FC = () => {
                 type="button"
                 onClick={() =>
                   handleQuickDemoLogin(
-                    'dr.rahman@demo.bd',
-                    'Demo@2026',
-                    'DOCTOR'
+                    "dr.rahman@demo.bd",
+                    "Demo@2026",
+                    "DOCTOR",
                   )
                 }
                 className="btn-secondary justify-start text-left"
@@ -2101,9 +2114,9 @@ export const LandingAndAuthPortal: React.FC = () => {
                 type="button"
                 onClick={() =>
                   handleQuickDemoLogin(
-                    'owner.evercare@demo.bd',
-                    'Demo@2026',
-                    'WORKSPACE'
+                    "owner.evercare@demo.bd",
+                    "Demo@2026",
+                    "WORKSPACE",
                   )
                 }
                 className="btn-secondary justify-start text-left"
@@ -2114,9 +2127,9 @@ export const LandingAndAuthPortal: React.FC = () => {
                 type="button"
                 onClick={() =>
                   handleQuickDemoLogin(
-                    'admin.evercare@demo.bd',
-                    'Demo@2026',
-                    'WORKSPACE'
+                    "admin.evercare@demo.bd",
+                    "Demo@2026",
+                    "WORKSPACE",
                   )
                 }
                 className="btn-secondary justify-start text-left"
@@ -2127,9 +2140,9 @@ export const LandingAndAuthPortal: React.FC = () => {
                 type="button"
                 onClick={() =>
                   handleQuickDemoLogin(
-                    'staff.multi@demo.bd',
-                    'Demo@2026',
-                    'WORKSPACE'
+                    "staff.multi@demo.bd",
+                    "Demo@2026",
+                    "WORKSPACE",
                   )
                 }
                 className="btn-secondary justify-start text-left"
@@ -2140,9 +2153,9 @@ export const LandingAndAuthPortal: React.FC = () => {
                 type="button"
                 onClick={() =>
                   handleQuickDemoLogin(
-                    'lab.evercare@demo.bd',
-                    'Demo@2026',
-                    'WORKSPACE'
+                    "lab.evercare@demo.bd",
+                    "Demo@2026",
+                    "WORKSPACE",
                   )
                 }
                 className="btn-secondary justify-start text-left"
@@ -2153,9 +2166,9 @@ export const LandingAndAuthPortal: React.FC = () => {
                 type="button"
                 onClick={() =>
                   handleQuickDemoLogin(
-                    'dghs@gmail.com',
-                    '12345678',
-                    'CENTRAL_REGISTRY'
+                    "dghs@gmail.com",
+                    "12345678",
+                    "CENTRAL_REGISTRY",
                   )
                 }
                 className="btn-secondary justify-start text-left"
