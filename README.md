@@ -1,6 +1,6 @@
-# Unified Health Platform — Web & Electron Desktop Frontend
+# Centralized Health Platform — Web & Electron Desktop Frontend
 
-Standalone React + TypeScript + Vite + Tailwind CSS + Electron Desktop client for the Unified Health Platform (Patient Portal, BMDC Doctor Portal, Multi-Role Hospital/Facility Portal, and National DGHS Central Registry).
+Standalone React + TypeScript + Vite + Tailwind CSS + Electron Desktop client for the Centralized Health Platform (Patient Portal, BMDC Doctor Portal, Multi-Role Hospital/Facility Portal, and National DGHS Central Registry).
 
 ## Tech Stack
 - **UI**: React 18 + TypeScript + Vite + Tailwind CSS

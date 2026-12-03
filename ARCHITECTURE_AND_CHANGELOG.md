@@ -1,4 +1,4 @@
-# Unified Health Platform — Frontend Architecture & Change Log
+# Centralized Health Platform — Frontend Architecture & Change Log
 
 ## 1. UI & Portal Architecture
 

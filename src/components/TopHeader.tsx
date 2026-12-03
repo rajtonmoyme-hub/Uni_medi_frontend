@@ -70,10 +70,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="h-8 w-8 rounded bg-brand-700 text-white flex items-center justify-center font-semibold text-base shrink-0">
-            U
+            C
           </div>
           <span className="font-semibold text-base text-ink truncate">
-            Unified Health Platform
+            Centralized Health Platform
           </span>
           {isElectron && (
             <span className="hidden sm:inline-flex items-center gap-1 rounded bg-paper-2 border border-line px-2 py-0.5 text-xs font-medium text-ink-2">

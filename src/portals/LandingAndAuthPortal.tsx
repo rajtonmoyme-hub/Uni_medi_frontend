@@ -590,10 +590,10 @@ export const LandingAndAuthPortal: React.FC = () => {
       <header className="h-14 bg-paper border-b border-line px-4 sm:px-6 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
           <div className="h-8 w-8 rounded bg-brand-700 text-white flex items-center justify-center font-semibold text-base">
-            U
+            C
           </div>
           <span className="font-semibold text-base text-ink">
-            Unified Health Platform
+            Centralized Health Platform
           </span>
         </div>
 

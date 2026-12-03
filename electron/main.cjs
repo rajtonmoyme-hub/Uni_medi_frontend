@@ -78,7 +78,7 @@ function buildStatusPageDataUrl({ title, subtitle, details, isError = false }) {
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Unified Health Platform</title>
+  <title>Centralized Health Platform</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -156,7 +156,7 @@ function buildStatusPageDataUrl({ title, subtitle, details, isError = false }) {
 <body>
   <div class="card">
     <div class="brand">
-      <div class="badge">U</div>
+      <div class="badge">C</div>
       <div>
         <h1>${escapeHtml(title)}</h1>
       </div>
@@ -352,7 +352,7 @@ async function createWindow() {
     minWidth: 1080,
     minHeight: 700,
     show: !isHeadlessTest,
-    title: 'Unified Health Platform — National Integrated Healthcare System',
+    title: 'Centralized Health Platform — National Integrated Healthcare System',
     backgroundColor: '#f8faf8',
     autoHideMenuBar: true,
     webPreferences: {
@@ -396,7 +396,7 @@ async function createWindow() {
     try {
       await mainWindow.loadURL(
         buildStatusPageDataUrl({
-          title: 'Unified Health Platform',
+          title: 'Centralized Health Platform',
           subtitle:
             'Starting local PostgreSQL database and backend API server. This takes a few seconds...',
         })
@@ -422,7 +422,7 @@ async function createWindow() {
           buildStatusPageDataUrl({
             title: 'Unable to Start Backend Server',
             subtitle:
-              'The Unified Health Platform desktop app could not initialize the local backend service.',
+              'The Centralized Health Platform desktop app could not initialize the local backend service.',
             details: err && err.message ? err.message : String(err),
             isError: true,
           })

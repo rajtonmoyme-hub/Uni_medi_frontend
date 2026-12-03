@@ -1,5 +1,5 @@
-appId: com.unifiedmedi.healthplatform
-productName: Unified Health Platform
+appId: com.centralizedhealth.platform
+productName: Centralized Health Platform
 directories:
   output: release
 files:
@@ -24,7 +24,7 @@ linux:
     - tar.gz
     - pacman
   category: MedicalSoftware
-  maintainer: Unified Health Platform <support@example.com>
+  maintainer: Centralized Health Platform <support@example.com>
 win:
   target:
     - nsis

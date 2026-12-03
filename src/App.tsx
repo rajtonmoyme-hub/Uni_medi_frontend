@@ -17,10 +17,10 @@ const AppShell: React.FC = () => {
       <div className="min-h-screen bg-paper-2 flex items-center justify-center px-4">
         <div className="rounded-md bg-paper border border-line p-6 text-center space-y-2 max-w-sm w-full">
           <div className="h-9 w-9 rounded bg-brand-700 text-white flex items-center justify-center font-semibold text-lg mx-auto">
-            U
+            C
           </div>
           <div className="font-semibold text-base text-ink">
-            Loading Unified Health Platform
+            Loading Centralized Health Platform
           </div>
           <p className="text-sm text-mut">
             Restoring session and clinical workspace...

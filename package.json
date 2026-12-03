@@ -1,7 +1,7 @@
 {
   "name": "unified-medi-frontend",
-  "version": "1.1.0",
-  "description": "Unified Health Platform — Web & Electron Desktop Client (Windows & Linux)",
+  "version": "1.2.0",
+  "description": "Centralized Health Platform — Web & Electron Desktop Client (Windows & Linux)",
   "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite --port 5173 --host",

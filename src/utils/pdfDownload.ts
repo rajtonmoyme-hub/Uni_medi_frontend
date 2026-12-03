@@ -28,7 +28,7 @@ export function downloadClinicalDocumentPdf(doc: any, fallbackPatient?: any) {
   pdf.setTextColor(255, 255, 255);
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(14);
-  pdf.text('UNIFIED HEALTH PLATFORM', margin, 11);
+  pdf.text('CENTRALIZED HEALTH PLATFORM', margin, 11);
 
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(9.5);
@@ -349,7 +349,7 @@ export function downloadClinicalDocumentPdf(doc: any, fallbackPatient?: any) {
   pdf.setFontSize(8);
   pdf.setTextColor(124, 139, 130);
   pdf.text(
-    'Generated via Unified Health Platform (DGHS Integrated Electronic Health Record)',
+    'Generated via Centralized Health Platform (DGHS Integrated Electronic Health Record)',
     margin,
     285
   );
@@ -403,7 +403,7 @@ export function downloadRegistryReportPdf(
   pdf.setTextColor(255, 255, 255);
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(13.5);
-  pdf.text('CENTRAL REGISTRY (DGHS) — UNIFIED HEALTH PLATFORM', margin, 11.5);
+  pdf.text('CENTRAL REGISTRY (DGHS) — CENTRALIZED HEALTH PLATFORM', margin, 11.5);
 
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(9.5);
@@ -491,7 +491,7 @@ export function downloadRegistryReportPdf(
   pdf.setFontSize(8);
   pdf.setTextColor(124, 139, 130);
   pdf.text(
-    'Official DGHS Central Registry Export — Unified Health Platform',
+    'Official DGHS Central Registry Export — Centralized Health Platform',
     margin,
     286.5
   );

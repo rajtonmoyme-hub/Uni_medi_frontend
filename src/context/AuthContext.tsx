@@ -122,7 +122,7 @@ function formatDocumentTitle(persona: ActivePersona, section: string): string {
         : persona === 'DOCTOR'
           ? 'Doctor Portal'
           : 'Patient Portal';
-  return `${sectionLabel} · ${personaLabel} — Unified Health Platform`;
+  return `${sectionLabel} · ${personaLabel} — Centralized Health Platform`;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -557,7 +557,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         '',
         '#/auth/patient_login'
       );
-      document.title = 'Sign In — Unified Health Platform';
+      document.title = 'Sign In — Centralized Health Platform';
     }
   }, [setActiveSection]);
 
